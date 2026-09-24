@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>REDLINE.LAT</title>
+<meta name="description" content="redline.lat: hold the wheelie, land the tricks, ride the city at night.">
+<meta name="theme-color" content="#070506">
+<link rel="icon" href="redline-brand/redline-favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Bungee&family=Permanent+Marker&display=swap" rel="stylesheet">
+<script>
+  // old links like  /#bike=2  or  /#all  still go straight into the game
+  if (location.hash.length > 1 && !/^#(bikes|how|ride|play)$/.test(location.hash)) location.replace("wheelie-life/index.html" + location.hash);
+</script>
+<style>
+  :root {
+    --bg: #070506; --panel: #120a0b; --panel-2: #1b0f10; --line: rgba(255,255,255,.08);
+    --red: #ff2a2a; --red-deep: #b30f18; --orange: #ff7a1a; --yellow: #ffd23f; --ink: #f4efe8; --muted: #a89d97;
+    --display: "Bungee", "Arial Black", Impact, sans-serif; --body: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif; --tag: "Permanent Marker", "Bungee", cursive;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 18px; -webkit-font-smoothing: antialiased; }
+  body { overflow-x: hidden; }
+  a { color: inherit; }
+  @media (pointer: fine) { body.fx-cursor, body.fx-cursor a, body.fx-cursor button { cursor: none; } }
+
+  /* ---------- header ---------- */
+  .top { position: fixed; inset: 0 0 auto 0; height: 76px; display: flex; align-items: center; justify-content: flex-end; gap: 22px; padding: 0 20px; z-index: 30; pointer-events: none; }
+  .top::before { content: ""; position: absolute; inset: 0; background: linear-gradient(#070506ee, #07050600); opacity: var(--hdr, 0); transition: opacity .3s; }
+  .top > * { position: relative; pointer-events: auto; }
+  .nav { display: flex; gap: 22px; }
+  .nav a { font-family: var(--display); font-size: 14px; text-decoration: none; letter-spacing: .04em; color: var(--ink); opacity: .85; }
+  .nav a:hover { color: var(--yellow); opacity: 1; }
+  .btn-play { font-family: var(--display); font-size: 16px; text-decoration: none; color: #1a0a05; padding: 12px 20px 11px; border-radius: 6px;
+    background: linear-gradient(180deg, #ffe066, #ffb21f 55%, #ff7a1a); box-shadow: 0 3px 0 #9a3a06, 0 0 24px rgba(255,140,30,.35); transform: skewX(-8deg); display: inline-block; }
+  .btn-play span { display: inline-block; transform: skewX(8deg); }
+  .btn-play:hover { filter: brightness(1.08); box-shadow: 0 3px 0 #9a3a06, 0 0 34px rgba(255,140,30,.6); }
+  #logo { position: fixed; left: 0; top: 0; z-index: 31; transform-origin: 0 0; mix-blend-mode: screen; -webkit-mask-image: radial-gradient(50% 50% at 50% 50%, #000 72%, transparent 100%); mask-image: radial-gradient(50% 50% at 50% 50%, #000 72%, transparent 100%); pointer-events: none; user-select: none; will-change: transform; }
+  #logo-link { position: fixed; left: 12px; top: 6px; width: 200px; height: 96px; z-index: 32; }
+  @media (max-width: 720px) { .nav { display: none; } .top { height: 64px; padding: 0 12px; } #logo-link { width: 140px; height: 68px; } }
+
+  /* ---------- the scroll ride ---------- */
+  #ride { position: relative; height: 560vh; }
+  .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+  #scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #rider { position: absolute; left: 0; top: 0; height: auto; transform-origin: 20.5% 99.5%; will-change: transform; pointer-events: none; user-select: none; filter: drop-shadow(0 0 18px rgba(255,60,40,.25)); }
+  .hint { position: absolute; left: 50%; bottom: 3.5vh; transform: translateX(-50%); text-align: center; font-family: var(--display); font-size: 15px; letter-spacing: .12em; color: var(--ink); }
+  .hint .mouse { width: 26px; height: 40px; border: 2px solid var(--ink); border-radius: 14px; margin: 0 auto 10px; position: relative; }
+  .hint .mouse::after { content: ""; position: absolute; left: 50%; top: 7px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--red); animation: wheel 1.4s infinite; }
+  @keyframes wheel { 0% { transform: translateY(0); opacity: 1; } 80% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
+  .tach { position: absolute; left: 20px; bottom: 20px; width: 150px; opacity: 0; transition: opacity .4s; }
+  .tach.on { opacity: 1; }
+  .tach svg { width: 100%; display: block; overflow: visible; }
+  .tach .lbl { font-family: var(--display); font-size: 12px; text-align: center; margin-top: -18px; color: var(--muted); letter-spacing: .08em; }
+  .tach.red .lbl { color: var(--red); animation: blink .25s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .3; } }
+  .caption { position: absolute; left: 50%; top: 18vh; transform: translateX(-50%); width: min(90vw, 760px); text-align: center; font-family: var(--display); font-size: clamp(26px, 5vw, 56px); line-height: 1.02; pointer-events: none; opacity: 0; }
+  .caption small { display: block; font-family: var(--tag); font-size: clamp(16px, 2.2vw, 24px); color: var(--yellow); margin-top: 10px; letter-spacing: .02em; }
+  .grad { background: linear-gradient(180deg, #ffe066, #ff9a1f 55%, #ff2a2a); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 #3a0506); }
+
+  /* street signs on the lamp post */
+  .post { position: absolute; left: clamp(18px, 12vw, 180px); bottom: 17vh; width: 14px; height: 70vh; background: linear-gradient(90deg, #2a2a30, #0d0d10); border-radius: 3px; transform: translateY(130%); opacity: 0; transition: transform .7s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+  .post::before { content: ""; position: absolute; left: -10px; bottom: -4px; width: 34px; height: 22px; background: #121216; border-radius: 3px; }
+  .signs { position: absolute; left: 2px; top: 6vh; display: flex; flex-direction: column; gap: 14px; }
+  .sign { display: block; width: max-content; min-width: 230px; text-decoration: none; font-family: var(--display); font-size: clamp(15px, 1.7vw, 20px); color: #fff; padding: 12px 18px 11px 20px;
+    background: #0f6b3a; border: 3px solid #f4f4f4; border-radius: 6px; box-shadow: 0 6px 0 rgba(0,0,0,.45), 0 0 0 2px #0f6b3a; transform-origin: 0 50%;
+    transform: rotate(var(--r, 0deg)) translateX(-30px); opacity: 0; transition: transform .45s cubic-bezier(.2,.9,.3,1.3), opacity .3s, background .2s; }
+  .sign small { display: block; font-family: var(--body); font-weight: 600; font-size: 13px; letter-spacing: .12em; opacity: .75; }
+  .sign.go { background: var(--red-deep); box-shadow: 0 6px 0 rgba(0,0,0,.45), 0 0 0 2px var(--red-deep), 0 0 38px rgba(255,40,40,.45); font-size: clamp(19px, 2.3vw, 28px); }
+  .sign:hover, .sign:focus-visible { background: #138a4b; transform: rotate(0deg) translateX(8px); outline: none; }
+  .sign.go:hover, .sign.go:focus-visible { background: #d8141f; }
+  .stage.signs-on .post { transform: translateY(0); opacity: 1; }
+  .stage.signs-on .sign { opacity: 1; transform: rotate(var(--r, 0deg)) translateX(0); }
+  .stage.signs-on .sign:nth-child(2) { transition-delay: .12s; } .stage.signs-on .sign:nth-child(3) { transition-delay: .24s; }
+  .stage.signs-on .sign:hover { transition-delay: 0s; }
+  @media (max-width: 720px) { .post { left: 14px; height: 64vh; } .sign { min-width: 0; } }
+
+  /* ---------- sections ---------- */
+  section.page { position: relative; padding: 110px 20px 90px; background: var(--bg); }
+  .wrap { max-width: 1160px; margin: 0 auto; }
+  .kicker { font-family: var(--tag); color: var(--orange); font-size: 22px; margin: 0 0 4px; transform: rotate(-2deg); display: inline-block; }
+  h2 { font-family: var(--display); font-size: clamp(34px, 6vw, 72px); line-height: .95; margin: 0 0 18px; transform: skewX(-8deg); display: inline-block; }
+  .brush { position: relative; display: inline-block; }
+  .brush svg { position: absolute; left: -4%; bottom: -14px; width: 108%; height: 26px; z-index: -1; }
+  .lead { color: var(--muted); font-size: 21px; max-width: 58ch; margin: 0 0 40px; }
+
+  .bikes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  @media (max-width: 1000px) { .bikes { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .bikes { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 0 20px 8px; } .bike { flex: 0 0 78vw; scroll-snap-align: center; } }
+  .bike { position: relative; background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--line); border-radius: 10px; padding: 16px 16px 18px; text-decoration: none; display: block; overflow: hidden; transition: transform .25s, border-color .25s; }
+  .bike::before { content: ""; position: absolute; inset: auto -20% -40% -20%; height: 70%; background: radial-gradient(closest-side, rgba(255,50,30,.35), rgba(255,50,30,0)); opacity: .5; transition: opacity .25s; }
+  .bike:hover { transform: translateY(-6px) rotate(-.6deg); border-color: rgba(255,90,40,.6); }
+  .bike:hover::before { opacity: 1; }
+  .bike img { position: relative; width: 100%; height: auto; aspect-ratio: 645/612; object-fit: contain; display: block; transition: transform .35s; transform-origin: 20.5% 99.5%; }
+  .bike:hover img { transform: rotate(-9deg); }
+  .bike h3 { position: relative; font-family: var(--display); font-size: 20px; margin: 8px 0 2px; }
+  .bike .type { position: relative; color: var(--muted); font-weight: 600; letter-spacing: .12em; font-size: 13px; margin-bottom: 12px; }
+  .stat { position: relative; display: grid; grid-template-columns: 74px 1fr; align-items: center; font-size: 13px; letter-spacing: .1em; color: var(--muted); font-weight: 600; margin: 5px 0; }
+  .bars { display: flex; gap: 4px; }
+  .bars i { flex: 1; height: 7px; border-radius: 2px; background: rgba(255,255,255,.12); }
+  .bars i.on { background: linear-gradient(90deg, var(--orange), var(--red)); }
+  .bike .ride { position: relative; display: inline-block; margin-top: 12px; font-family: var(--display); font-size: 14px; color: var(--yellow); }
+
+  .how { display: grid; grid-template-columns: 1.1fr .9fr; gap: 36px; align-items: start; }
+  @media (max-width: 900px) { .how { grid-template-columns: 1fr; } }
+  .card { background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--line); border-radius: 10px; padding: 22px; }
+  .card h3 { font-family: var(--display); font-size: 18px; margin: 0 0 16px; color: var(--yellow); }
+  .keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 16px; }
+  .key { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; }
+  kbd { font-family: var(--display); font-size: 14px; min-width: 34px; height: 34px; padding: 0 8px; display: inline-grid; place-items: center; color: var(--ink); background: linear-gradient(180deg, #2a2224, #171112); border: 1px solid rgba(255,255,255,.14); border-bottom-width: 4px; border-radius: 6px; }
+  .phone { margin-top: 18px; color: var(--muted); font-size: 18px; line-height: 1.35; }
+  .tricks { list-style: none; padding: 0; margin: 0; }
+  .tricks li { display: flex; justify-content: space-between; align-items: baseline; padding: 9px 0; border-bottom: 1px dashed rgba(255,255,255,.1); font-size: 19px; font-weight: 600; letter-spacing: .04em; }
+  .tricks li b { font-family: var(--display); font-weight: 400; color: var(--orange); font-size: 16px; }
+  .tricks li.combo b { color: var(--red); }
+  .tricks li.combo span::after { content: " combo"; font-family: var(--tag); font-size: 14px; color: var(--yellow); margin-left: 6px; }
+
+  .final { text-align: center; padding: 120px 20px 70px; background: radial-gradient(60% 70% at 50% 100%, rgba(200,20,30,.35), rgba(0,0,0,0)), var(--bg); }
+  .final h2 { font-size: clamp(40px, 8vw, 96px); }
+  .final .btn-play { font-size: clamp(20px, 3vw, 30px); padding: 18px 34px 16px; margin-top: 18px; }
+  footer { text-align: center; color: var(--muted); font-size: 15px; letter-spacing: .08em; padding: 40px 20px 50px; }
+  footer a { color: var(--ink); }
+
+  /* ---------- cursor + effects ---------- */
+  #fx { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 40; }
+  #cursor { position: fixed; left: 0; top: 0; width: 38px; height: 38px; margin: -19px 0 0 -19px; z-index: 41; pointer-events: none; display: none; transition: width .15s, height .15s, margin .15s; }
+  #cursor svg { width: 100%; height: 100%; display: block; }
+  body.fx-cursor #cursor { display: block; }
+  #cursor.hot { width: 54px; height: 54px; margin: -27px 0 0 -27px; }
+  #cursor.hot .rim { stroke: var(--red); }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .hint .mouse::after { animation: none; } }
+</style>
+</head>
+<body>
+<img id="logo" src="redline-brand/redline-logo-full.png" alt="REDLINE.LAT" width="1774" height="887">
+<a id="logo-link" href="#ride" aria-label="Back to the top"></a>
+<header class="top">
+  <nav class="nav"><a href="#bikes">BIKES</a><a href="#how">HOW TO RIDE</a></nav>
+  <a class="btn-play" href="wheelie-life/index.html"><span>PLAY NOW</span></a>
+</header>
+
+<section id="ride" aria-label="Scroll to ride">
+  <div class="stage" id="stage">
+    <canvas id="scene"></canvas>
+    <div class="caption" id="cap1"><span class="grad">THE CITY IS YOURS AFTER DARK</span><small>scroll to twist the throttle</small></div>
+    <div class="caption" id="cap2"><span class="grad">KEEP IT UP. DON'T LOOP IT.</span><small>twelve o'clock or nothing</small></div>
+    <img id="rider" src="redline-brand/sprite-rider.png" alt="" width="645" height="612">
+    <div class="post">
+      <nav class="signs">
+        <a class="sign go" href="wheelie-life/index.html" style="--r:-2deg"><small>REDLINE.LAT</small>PRESS TO RIDE ▸</a>
+        <a class="sign" href="#bikes" style="--r:1.5deg">PICK YOUR BIKE</a>
+        <a class="sign" href="#how" style="--r:-1deg">HOW TO RIDE</a>
+      </nav>
+    </div>
+    <div class="tach" id="tach">
+      <svg viewBox="-60 -60 120 92" aria-hidden="true">
+        <path d="M -42.4 42.4 A 60 60 0 1 1 42.4 42.4" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="9" stroke-linecap="round" transform="scale(.8)"/>
+        <path id="tachRed" d="M 42.4 -42.4 A 60 60 0 0 1 42.4 42.4" fill="none" stroke="#ff2a2a" stroke-width="9" stroke-linecap="round" transform="scale(.8)"/>
+        <g id="ticks"></g>
+        <line id="needle" x1="0" y1="0" x2="0" y2="-40" stroke="#ff4a3a" stroke-width="4" stroke-linecap="round"/>
+        <circle r="6" fill="#f4efe8"/>
+      </svg>
+      <div class="lbl" id="tachLbl">x1000 RPM</div>
+    </div>
+    <div class="hint" id="hint"><div class="mouse"></div>SCROLL TO RIDE</div>
+  </div>
+</section>
+
+<section class="page" id="bikes">
+  <div class="wrap">
+    <p class="kicker">the garage</p><br>
+    <h2 class="brush"><span class="grad">PICK YOUR BIKE</span></h2>
+    <p class="lead">Every bike rides different. More power pulls the front up harder, more balance gives you room at the top, more speed means longer runs.</p>
+    <div class="bikes" id="bikeList"></div>
+  </div>
+</section>
+
+<section class="page" id="how">
+  <div class="wrap">
+    <p class="kicker">the basics</p><br>
+    <h2 class="brush"><span class="grad">HOW TO RIDE</span></h2>
+    <p class="lead">Hold both to build revs, drop the brake to pop it, then feather the gas to live at the balance point. Stack tricks while you're up for the multiplier.</p>
+    <div class="how">
+      <div class="card">
+        <h3>KEYBOARD</h3>
+        <div class="keys">
+          <div class="key"><kbd>D</kbd>Gas</div><div class="key"><kbd>A</kbd>Brake</div><div class="key"><kbd>A</kbd>+<kbd>D</kbd>Launch</div>
+          <div class="key"><kbd>W</kbd>No hands</div><div class="key"><kbd>X</kbd>One hander</div><div class="key"><kbd>R</kbd>Knee on bike</div>
+          <div class="key"><kbd>S</kbd>Stand up</div><div class="key"><kbd>E</kbd>Seat stand</div><div class="key"><kbd>Q</kbd>Hand drag</div>
+          <div class="key"><kbd>F</kbd>Swap bike</div><div class="key"><kbd>G</kbd>Headgear</div><div class="key"><kbd>H</kbd>Outfit</div>
+        </div>
+        <p class="phone"><b>On your phone:</b> hold the right pad for throttle and the left for brake, trick buttons sit top right. Add it to your home screen and it plays full screen, offline.</p>
+      </div>
+      <div class="card">
+        <h3>TRICKS</h3>
+        <ul class="tricks">
+          <li><span>KNEE ON BIKE</span><b>×2</b></li><li><span>STAND UP</span><b>×3</b></li><li><span>ONE HANDER</span><b>×3</b></li>
+          <li><span>SEAT STAND</span><b>×4</b></li><li><span>HAND DRAG</span><b>×4</b></li><li><span>NO HANDS</span><b>×5</b></li>
+          <li class="combo"><span>CRUISER</span><b>×7</b></li><li class="combo"><span>SPREAD EAGLE</span><b>×9</b></li><li class="combo"><span>SKY STAND</span><b>×10</b></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="final" id="play">
+  <p class="kicker">no brakes tonight</p><br>
+  <h2><span class="grad">PRESS TO RIDE</span></h2><br>
+  <a class="btn-play" href="wheelie-life/index.html"><span>PLAY REDLINE.LAT ▸</span></a>
+</section>
+<footer>© redline.lat · <a href="#ride">back to the top</a></footer>
+
+<canvas id="fx"></canvas>
+<div id="cursor" aria-hidden="true"><svg viewBox="-24 -24 48 48" id="wheel"></svg></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const seg = (p, a, b) => clamp((p - a) / (b - a));
+const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- bikes (stats match the game) ---------- */
+const BIKES = [
+  { i: 1, name: "SURRON", img: "bike-surron.png", s: [3, 3, 3] },
+  { i: 2, name: "ULTRA BEE", img: "bike-ultrabee.png", s: [4, 3, 4] },
+  { i: 10, name: "TALARIA STING R", img: "bike-talaria.png", s: [4, 4, 4] },
+  { i: 0, name: "SUPER 73 RX", img: "bike-super73.png", s: [3, 4, 3] },
+];
+$("#bikeList").innerHTML = BIKES.map(b => `
+  <a class="bike" href="wheelie-life/index.html#bike=${b.i}">
+    <img src="redline-brand/${b.img}" alt="${b.name}" loading="lazy" width="645" height="612">
+    <h3>${b.name}</h3><div class="type">ELECTRIC</div>
+    ${["POWER", "BALANCE", "SPEED"].map((l, k) => `<div class="stat">${l}<div class="bars">${[0, 1, 2, 3, 4].map(d => `<i class="${d < b.s[k] ? "on" : ""}"></i>`).join("")}</div></div>`).join("")}
+    <span class="ride">RIDE IT ▸</span>
+  </a>`).join("");
+
+/* rough brush stroke under the section titles, like the logo's paint swipes */
+for (const el of document.querySelectorAll(".brush")) {
+  let d = "M 0 14", n = 26;
+  for (let k = 0; k <= n; k++) d += ` L ${(k / n * 400).toFixed(1)} ${(6 + hash(k * 3.1 + el.textContent.length) * 6).toFixed(1)}`;
+  for (let k = n; k >= 0; k--) d += ` L ${(k / n * 400).toFixed(1)} ${(18 + hash(k * 5.7) * 7).toFixed(1)}`;
+  el.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="bg${n}" x1="0" x2="1"><stop offset="0" stop-color="#ff2a2a"/><stop offset="1" stop-color="#b30f18" stop-opacity=".2"/></linearGradient></defs><path d="${d} Z" fill="url(#bg${n})"/></svg>`);
+}
+
+/* tach ticks */
+{ let t = ""; for (let k = 0; k <= 10; k++) { const a = (-225 + k * 27) * Math.PI / 180, r1 = 38, r2 = k % 2 ? 33 : 30; t += `<line x1="${(Math.cos(a) * r1).toFixed(1)}" y1="${(Math.sin(a) * r1).toFixed(1)}" x2="${(Math.cos(a) * r2).toFixed(1)}" y2="${(Math.sin(a) * r2).toFixed(1)}" stroke="${k >= 8 ? "#ff2a2a" : "rgba(255,255,255,.55)"}" stroke-width="2"/>`; }
+  $("#ticks").innerHTML = t; }
+
+/* cursor: a knobby dirt-bike wheel */
+{ let s = `<circle r="21" fill="#0b0b0d"/>`;
+  for (let k = 0; k < 22; k++) s += `<rect x="-2" y="-23.5" width="4" height="4" rx="1" fill="#0b0b0d" transform="rotate(${k * 360 / 22})"/>`;
+  s += `<circle class="rim" r="14" fill="none" stroke="#cfd2da" stroke-width="2.4"/>`;
+  for (let k = 0; k < 12; k++) s += `<line x1="0" y1="-3" x2="0" y2="-13.5" stroke="rgba(220,224,232,.8)" stroke-width="1" transform="rotate(${k * 30 + (k % 2 ? 8 : -8)})"/>`;
+  s += `<circle r="4.2" fill="#ff2a2a"/><circle r="1.6" fill="#f4efe8"/>`;
+  $("#wheel").innerHTML = s; }
+
+/* ---------- scene ---------- */
+const stage = $("#stage"), cv = $("#scene"), g = cv.getContext("2d"), rider = $("#rider"), logo = $("#logo"), ride = $("#ride");
+const fx = $("#fx"), fg = fx.getContext("2d"), cur = $("#cursor");
+let VW = 0, VH = 0, dpr = 1, p = 0, pS = 0, lastP = 0, vel = 0, T = 0;
+function size() {
+  VW = innerWidth; VH = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2);
+  for (const c of [cv, fx]) { c.width = Math.round(VW * dpr); c.height = Math.round(VH * dpr); }
+  const w0 = Math.min(VW * 0.92, 1000, VH * 0.74 * 2); logo.style.width = w0 + "px";
+}
+addEventListener("resize", size); size();
+
+function skyline(off, base, col, lit, cell, hmin, hmax, seed) {
+  const f = Math.floor(off / cell) - 1;
+  for (let i = f; i < f + Math.ceil(VW / cell) + 3; i++) {
+    const x = i * cell - off, w = cell * (0.72 + hash(i * 4.1 + seed) * 0.5), h = hmin + hash(i * 2.7 + seed) * (hmax - hmin), top = base - h;
+    g.fillStyle = col; g.fillRect(x, top, w, h + 4);
+    if (hash(i * 9.1 + seed) > 0.8) { g.fillRect(x + w * 0.4, top - 26, 3, 26); g.fillStyle = `rgba(255,40,40,${0.4 + 0.6 * Math.max(0, Math.sin(T * 2.4 + i))})`; g.fillRect(x + w * 0.4 - 1, top - 29, 5, 5); }
+    if (lit) { g.fillStyle = lit; g.beginPath(); for (let wy = top + 8; wy < base - 8; wy += 11) for (let wx = x + 6; wx < x + w - 6; wx += 9) if (hash(i * 57.3 + wy * 0.71 + wx * 0.33 + seed) > 0.78) g.rect(wx, wy, 3, 5); g.fill(); }
+  }
+}
+function rowhouses(off, base, h) {
+  const cell = 230, f = Math.floor(off / cell) - 1;
+  for (let i = f; i < f + Math.ceil(VW / cell) + 3; i++) {
+    const x = i * cell - off, hh = h * (0.86 + hash(i * 3.3) * 0.28), top = base - hh;
+    g.fillStyle = ["#1f0c0d", "#241012", "#1a0b0c", "#2a1213"][Math.floor(hash(i) * 4)]; g.fillRect(x, top, cell + 1, hh);
+    g.fillStyle = "rgba(0,0,0,.25)"; for (let y = top + 3; y < base; y += 4) g.fillRect(x, y, cell, 0.8);
+    g.fillStyle = "#0b0506"; g.fillRect(x - 2, top - 8, cell + 4, 9); g.fillRect(x, top, 2, hh);
+    const floors = Math.max(2, Math.floor((hh - 60) / 44));
+    for (let fl = 0; fl < floors; fl++) for (let c = 0; c < 3; c++) {
+      const wx = x + 24 + c * 68, wy = top + 20 + fl * 44, r = hash(i * 77 + fl * 7.3 + c * 3.1);
+      g.fillStyle = r > 0.5 ? (r > 0.92 ? `rgba(120,160,255,${0.5 + 0.3 * Math.sin(T * 9 + i + c)})` : "#ffb45a") : "#0d0708"; g.fillRect(wx, wy, 22, 30);
+      if (r > 0.5) { g.fillStyle = "rgba(60,20,10,.35)"; for (let k = 0; k < 4; k++) g.fillRect(wx, wy + k * 4, 22, 1.5); }
+      g.strokeStyle = "rgba(255,210,180,.28)"; g.lineWidth = 1.5; g.strokeRect(wx, wy, 22, 30);
+    }
+    if (hash(i * 5.5) > 0.5) {                                             // corner store with a lit red sign
+      const sy = base - 52; g.fillStyle = "#0a0506"; g.fillRect(x + 6, sy, cell - 12, 52);
+      g.fillStyle = "#c8141c"; g.fillRect(x + 16, sy - 20, cell - 32, 18); g.fillStyle = "#fff4e6"; g.font = "13px Bungee, Impact, sans-serif"; g.textAlign = "center";
+      g.fillText(["DELI", "24 HR", "WINGS", "BARBER", "TIRES", "LIQUOR"][Math.floor(hash(i * 6.1) * 6)], x + cell / 2, sy - 6); g.textAlign = "left";
+      g.fillStyle = "rgba(255,190,120,.55)"; g.fillRect(x + 16, sy + 12, 80, 34);
+      g.save(); g.globalCompositeOperation = "lighter"; const gl = g.createRadialGradient(x + cell / 2, sy - 10, 2, x + cell / 2, sy - 10, 120); gl.addColorStop(0, "rgba(255,40,40,.3)"); gl.addColorStop(1, "rgba(255,40,40,0)"); g.fillStyle = gl; g.fillRect(x - 10, sy - 130, cell + 20, 240); g.restore();
+    }
+  }
+}
+function power(off, base) {
+  const cell = 420, f = Math.floor(off / cell) - 1, top = base - 300, xs = [];
+  for (let i = f; i < f + Math.ceil(VW / cell) + 3; i++) xs.push(i * cell - off);
+  g.fillStyle = "#050303"; g.strokeStyle = "rgba(5,3,3,.95)"; g.lineWidth = 1.6;
+  xs.forEach((x, k) => {
+    g.fillRect(x - 4, top, 8, 300); g.fillRect(x - 34, top + 16, 68, 5); g.fillRect(x - 24, top + 52, 48, 4);
+    if (k < xs.length - 1) { const x2 = xs[k + 1]; for (const [dx, dy, s] of [[-30, 16, 36], [-12, 12, 30], [12, 12, 30], [30, 16, 36], [-20, 52, 24]]) { g.beginPath(); g.moveTo(x + dx, top + dy); g.quadraticCurveTo((x + x2) / 2 + dx, top + dy + s * 2, x2 + dx, top + dy); g.stroke(); } }
+  });
+}
+const puffs = [];
+function drawScene() {
+  const W = VW, H = VH, cam = ease(clamp(pS / 0.5)), drop = (1 - cam) * H * 1.55, gy = H * 0.8 + drop;
+  const travel = Math.max(0, pS - 0.34) * W * 3.2 + T * 6;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const sky = g.createLinearGradient(0, gy - H * 2.4, 0, gy);
+  sky.addColorStop(0, "#030203"); sky.addColorStop(0.55, "#12050a"); sky.addColorStop(0.82, "#3e0a10"); sky.addColorStop(1, "#8a1616");
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  g.fillStyle = "#fff"; for (let i = 0; i < 60; i++) { g.globalAlpha = 0.15 + 0.35 * (0.5 + 0.5 * Math.sin(T * 1.2 + i * 1.7)); g.fillRect(hash(i) * W, hash(i + 40) * (gy - H * 0.9) - 20, 1.5, 1.5); } g.globalAlpha = 1;
+  const mr = Math.min(W, H) * 0.12, mx = W * 0.8, my = H * 0.28 + drop * 0.12;                   // blood moon, in once the logo (which has its own) moves away
+  g.save(); g.globalAlpha = seg(pS, 0.12, 0.26); g.globalCompositeOperation = "lighter"; const mg = g.createRadialGradient(mx, my, mr * 0.8, mx, my, mr * 4); mg.addColorStop(0, "rgba(255,70,50,.35)"); mg.addColorStop(1, "rgba(255,70,50,0)"); g.fillStyle = mg; g.fillRect(mx - mr * 4, my - mr * 4, mr * 8, mr * 8); g.restore();
+  g.globalAlpha = seg(pS, 0.12, 0.26);
+  const md = g.createRadialGradient(mx - mr * 0.3, my - mr * 0.3, mr * 0.1, mx, my, mr); md.addColorStop(0, "#fff1dc"); md.addColorStop(1, "#f0b8a0"); g.fillStyle = md; g.beginPath(); g.arc(mx, my, mr, 0, 7); g.fill();
+  g.fillStyle = "rgba(190,120,110,.35)"; for (const [a, b, r] of [[-.3, -.2, .22], [.3, .25, .16], [-.05, .45, .1], [.4, -.35, .12]]) { g.beginPath(); g.arc(mx + a * mr, my + b * mr, r * mr, 0, 7); g.fill(); }
+  g.globalAlpha = 1;
+  const haze = g.createLinearGradient(0, gy - H * 0.7, 0, gy); haze.addColorStop(0, "rgba(255,40,30,0)"); haze.addColorStop(1, "rgba(255,40,30,.28)"); g.fillStyle = haze; g.fillRect(0, gy - H * 0.7, W, H * 0.7);
+  skyline(travel * 0.12, H * 0.84 + drop * 0.35, "#1a0609", "rgba(255,200,90,.55)", 70, H * 0.12, H * 0.34, 1);
+  skyline(travel * 0.3, H * 0.83 + drop * 0.62, "#0f0406", "rgba(255,180,70,.7)", 96, H * 0.1, H * 0.3, 7);
+  rowhouses(travel * 0.8, gy - 6, Math.min(H * 0.34, 300));
+  power(travel * 0.85, gy - 2);
+  // street
+  g.fillStyle = "#1c1517"; g.fillRect(0, gy - 8, W, 14); g.fillStyle = "#3a2c2e"; g.fillRect(0, gy - 8, W, 2); g.fillStyle = "#4a3a3c"; g.fillRect(0, gy + 6, W, 5);
+  const as = g.createLinearGradient(0, gy + 11, 0, H + drop); as.addColorStop(0, "#150f11"); as.addColorStop(1, "#070506"); g.fillStyle = as; g.fillRect(0, gy + 11, W, Math.max(0, H - gy));
+  g.save(); g.globalCompositeOperation = "lighter";
+  for (let i = 0; i < 9; i++) { const rx = ((i * 230 - travel * 0.95) % (W + 300) + W + 300) % (W + 300) - 150, col = i % 3 ? "255,120,40" : "255,30,30";
+    const rg = g.createRadialGradient(rx, gy + 60, 1, rx, gy + 60, 40); rg.addColorStop(0, `rgba(${col},.28)`); rg.addColorStop(1, `rgba(${col},0)`);
+    g.save(); g.translate(rx, gy + 60); g.scale(1, 3); g.translate(-rx, -(gy + 60)); g.fillStyle = rg; g.fillRect(rx - 40, gy + 20, 80, 80); g.restore(); }
+  g.restore();
+  g.fillStyle = "rgba(240,230,220,.55)"; const dash = 90, gap = 110; for (let x = -((travel * 0.95) % (dash + gap)); x < W; x += dash + gap) g.fillRect(x, gy + H * 0.12, dash, 5);
+  // speed lines while you're scrolling
+  const sp = clamp(Math.abs(vel) * 60); if (sp > 0.02 && pS > 0.3) { g.strokeStyle = `rgba(255,220,200,${0.25 * sp})`; g.lineWidth = 2; for (let i = 0; i < 14; i++) { const y = gy - H * 0.5 + hash(i + Math.floor(T * 20)) * H * 0.6, x = hash(i * 3 + Math.floor(T * 20)) * W; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 80 - 160 * sp, y); g.stroke(); } }
+  return gy;
+}
+
+/* ---------- per-frame ---------- */
+let mx = -100, my = -100, lx = -100, ly = -100, spin = 0, hot = false;
+const parts = [];
+function frame(now) {
+  T = now / 1000;
+  const r = ride.getBoundingClientRect(); p = PIN !== null ? clamp(+PIN) : clamp(-r.top / (ride.offsetHeight - VH));
+  pS += (p - pS) * (reduce ? 1 : 0.12); vel = pS - lastP; lastP = pS;
+  const gy = drawScene();
+
+  // logo: big over the moonlit sky, then tucks into the header like a site mark
+  const k = ease(seg(pS, 0.05, 0.26)), w0 = parseFloat(logo.style.width), wEnd = VW < 720 ? 140 : 200;
+  const x0 = (VW - w0) / 2, y0 = VH * 0.04, x = lerp(x0, 12, k), y = lerp(y0, 6, k), sc = lerp(1, wEnd / w0, k);
+  logo.style.transform = `translate(${x}px,${y}px) scale(${sc})`;
+  document.documentElement.style.setProperty("--hdr", k.toFixed(2));
+  $("#hint").style.opacity = 1 - seg(pS, 0.02, 0.07);
+  $("#cap1").style.opacity = Math.min(seg(pS, 0.22, 0.3), 1 - seg(pS, 0.42, 0.5));
+  $("#cap2").style.opacity = Math.min(seg(pS, 0.44, 0.5), 1 - seg(pS, 0.6, 0.66));
+
+  // rider rolls in, then the front comes up as you keep scrolling
+  const rw = clamp(VW * 0.42, 250, 560), rh = rw * 612 / 645, e = ease(seg(pS, 0.34, 0.56));
+  const rx = lerp(-rw * 1.2, VW * (VW > 900 ? 0.6 : 0.52) - rw * 0.5, e), ry = gy - rh * 0.995;
+  const up = ease(seg(pS, 0.56, 0.86)), wob = up > 0.2 ? Math.sin(T * 3.1) * 1.6 * up + Math.sin(T * 7.3) * 0.5 * up : 0;
+  rider.style.width = rw + "px";
+  rider.style.transform = `translate(${rx}px,${ry}px) rotate(${-(up * 40 + wob)}deg)`;
+  if (e > 0 && Math.abs(vel) > 0.0004 && !reduce) puffs.push({ x: rx + rw * 0.2, y: gy - 6, r: 10, a: 0.5 });
+  // tach: needle climbs with the scroll, pins in the red at the top
+  const n = clamp(0.05 + seg(pS, 0.3, 0.86) * 0.9 + (pS > 0.84 ? Math.sin(T * 40) * 0.02 : 0));
+  $("#needle").setAttribute("transform", `rotate(${-135 + n * 270})`);
+  $("#tach").classList.toggle("on", pS > 0.3); $("#tach").classList.toggle("red", n > 0.84);
+  $("#tachLbl").textContent = n > 0.84 ? "REDLINE" : "x1000 RPM";
+  stage.classList.toggle("signs-on", pS > 0.86);
+
+  // smoke off the rear tyre (scene canvas, over the road)
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  for (let i = puffs.length - 1; i >= 0; i--) { const q = puffs[i]; q.x -= 2.2; q.y -= 0.5; q.r += 0.9; q.a *= 0.955; if (q.a < 0.02) { puffs.splice(i, 1); continue; }
+    const pg = g.createRadialGradient(q.x, q.y, 0, q.x, q.y, q.r); pg.addColorStop(0, `rgba(220,210,210,${q.a})`); pg.addColorStop(1, "rgba(220,210,210,0)"); g.fillStyle = pg; g.fillRect(q.x - q.r, q.y - q.r, q.r * 2, q.r * 2); }
+
+  // cursor wheel + burnout trail + click sparks
+  fg.setTransform(dpr, 0, 0, dpr, 0, 0); fg.clearRect(0, 0, VW, VH);
+  const d = Math.hypot(mx - lx, my - ly); spin += (mx >= lx ? 1 : -1) * d * 3.2; lx = mx; ly = my;
+  cur.style.transform = `translate(${mx}px,${my}px) rotate(${spin}deg)`;
+  if (d > 6 && !reduce && document.body.classList.contains("fx-cursor")) parts.push({ x: mx, y: my + 14, vx: (Math.random() - 0.5) * 0.6, vy: -0.4, r: 5, a: Math.min(0.28, d / 120), smoke: true });
+  fg.globalCompositeOperation = "source-over";
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const q = parts[i]; q.x += q.vx; q.y += q.vy;
+    if (q.smoke) { q.r += 0.7; q.a *= 0.94; const pg = fg.createRadialGradient(q.x, q.y, 0, q.x, q.y, q.r); pg.addColorStop(0, `rgba(210,200,200,${q.a})`); pg.addColorStop(1, "rgba(210,200,200,0)"); fg.fillStyle = pg; fg.fillRect(q.x - q.r, q.y - q.r, q.r * 2, q.r * 2); }
+    else { q.vy += 0.22; q.a *= 0.93; fg.strokeStyle = `rgba(255,${150 + Math.floor(q.a * 100)},60,${q.a})`; fg.lineWidth = 2; fg.beginPath(); fg.moveTo(q.x, q.y); fg.lineTo(q.x - q.vx * 2.2, q.y - q.vy * 2.2); fg.stroke(); }
+    if (q.a < 0.02) parts.splice(i, 1);
+  }
+  requestAnimationFrame(frame);
+}
+const PIN = new URLSearchParams(location.search).get("p");                  // ?p=0.6 freezes the ride at that point (art previews)
+if (PIN !== null) pS = lastP = clamp(+PIN);
+if (new URLSearchParams(location.search).has("sections")) ride.style.display = "none";          // ?sections: preview just the pages under the ride
+requestAnimationFrame(frame);
+
+if (matchMedia("(pointer: fine)").matches) {
+  document.body.classList.add("fx-cursor");
+  addEventListener("mousemove", e => { mx = e.clientX; my = e.clientY; if (lx < -50) { lx = mx; ly = my; } });
+  addEventListener("mouseover", e => { hot = !!e.target.closest("a,button"); cur.classList.toggle("hot", hot); });
+  addEventListener("mousedown", () => { if (reduce) return; for (let k = 0; k < 16; k++) { const a = Math.random() * Math.PI * 2, s = 3 + Math.random() * 6; parts.push({ x: mx, y: my, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 2, a: 1 }); } });
+  document.addEventListener("mouseleave", () => { cur.style.opacity = 0; }); document.addEventListener("mouseenter", () => { cur.style.opacity = 1; });
+}
+</script>
+</body>
+</html>
