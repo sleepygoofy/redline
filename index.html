@@ -2766,8 +2766,11 @@ const FONT = "'Bungee','Arial Black',Impact,sans-serif", SANS = "'Barlow','Segoe
 const lsGet = (k, d) => { try { const v = localStorage.getItem("wn_" + k); return v === null ? d : (+v || 0); } catch (e) { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem("wn_" + k, v); } catch (e) {} };
 const lsGetS = (k, d) => { try { const v = localStorage.getItem("wn_" + k); return v === null ? d : v; } catch (e) { return d; } };
-const HASH = new URLSearchParams(location.hash.slice(1));
-let selBike = clamp(HASH.has("bike") ? +HASH.get("bike") : lsGet("bike", 0), 0, BIKES.length - 1), curBike = selBike;
+// Always enter from the Home/Start screen on a fresh page load.
+// Do not restore menu/run state from the URL hash or a previous session.
+if (location.hash) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { location.hash = ""; } }
+const HASH = new URLSearchParams();
+let selBike = clamp(lsGet("bike", 0), 0, BIKES.length - 1), curBike = selBike;
 let colIdx = HASH.has("col") ? +HASH.get("col") : lsGet("col", 0), helmIdx = clamp(HASH.has("helm") ? +HASH.get("helm") : lsGet("helm", 1), 0, HELMETS.length - 1);
 if (lsGetS("assist2", null) === null) lsSet("assist2", lsGet("life", 0) === 0 ? 1 : 0);      // brand-new riders start with LIGHT assist; veterans keep OFF
 let mis = lsGetS("mis", "").split(",").filter(s => s !== "").map(Number).filter(i => i >= 0 && i < MISSIONS.length).slice(0, 3);
