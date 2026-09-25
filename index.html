@@ -2766,11 +2766,8 @@ const FONT = "'Bungee','Arial Black',Impact,sans-serif", SANS = "'Barlow','Segoe
 const lsGet = (k, d) => { try { const v = localStorage.getItem("wn_" + k); return v === null ? d : (+v || 0); } catch (e) { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem("wn_" + k, v); } catch (e) {} };
 const lsGetS = (k, d) => { try { const v = localStorage.getItem("wn_" + k); return v === null ? d : v; } catch (e) { return d; } };
-// Always enter from the Home/Start screen on a fresh page load.
-// Do not restore menu/run state from the URL hash or a previous session.
-if (location.hash) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { location.hash = ""; } }
-const HASH = new URLSearchParams();
-let selBike = clamp(lsGet("bike", 0), 0, BIKES.length - 1), curBike = selBike;
+const HASH = new URLSearchParams(location.hash.slice(1));
+let selBike = clamp(HASH.has("bike") ? +HASH.get("bike") : lsGet("bike", 0), 0, BIKES.length - 1), curBike = selBike;
 let colIdx = HASH.has("col") ? +HASH.get("col") : lsGet("col", 0), helmIdx = clamp(HASH.has("helm") ? +HASH.get("helm") : lsGet("helm", 1), 0, HELMETS.length - 1);
 if (lsGetS("assist2", null) === null) lsSet("assist2", lsGet("life", 0) === 0 ? 1 : 0);      // brand-new riders start with LIGHT assist; veterans keep OFF
 let mis = lsGetS("mis", "").split(",").filter(s => s !== "").map(Number).filter(i => i >= 0 && i < MISSIONS.length).slice(0, 3);
@@ -2803,7 +2800,8 @@ let audioBooted = false;
 const bootAudio = () => { audio.init(); if (!audioBooted) { audioBooted = true; if (musicPref && !audio.isMusic()) audio.toggleMusic(); } };
 const look = () => { const v = BIKES[curBike].art.variants[colIdx % 3], o = OUTFITS[outIdx]; return Object.assign({}, v, { jersey: o.j || v.jersey, pants: o.p, fit: o }); };
 
-let state = "ready", T = 0, sim, P, rider, run, cam, rag = null, crashT = 0, crashReason = "", crashAtT = 0, deaths = 0, timeScale = 1, acc = 0;
+let state = "start", T = 0, sim, P, rider, run, cam, rag = null, crashT = 0, crashReason = "", crashAtT = 0, deaths = 0, timeScale = 1, acc = 0;
+let readyStartArmed = false;
 let camZoom = 1, particles = [], marks = [], popups = [], shake = 0, label = { t: 0 }, touch = false, wheelAng = 0, swapPop = 0, wasAir = false, vyAir = 0, prevRN = 0, prevRC = 0, hintT = 0, poseTrick = null, sparkT = 0, dustT = 0, dragT = 0, banner = null;
 
 /* ---- run set-up ---- */
@@ -2960,11 +2958,19 @@ function press(id) {
   if (id === "U") return toggleFS(); if (id === "I") return promptInstall();
   if (id === "F") return cycleBike(1); if (id === "G") return cycleHelm(); if (id === "C") return cyclePaint(); if (id === "H") return cycleOutfit(); if (id === "M") return toggleMusic(); if (id === "B") return toggleAssist();
   if (state === "crash" && (id === "thr" || id === "tap")) return restart();
+  if (state === "start" && id === "thr") { newRun(); state = "ready"; readyStartArmed = false; return; }
   if (state === "ready" && id === "thr") begin();
 }
 cv.addEventListener("pointerdown", e => {
   e.preventDefault(); if (e.pointerType === "touch") touch = true;
   try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  if (state === "start") {
+    const [sx, sy] = toLogical(e);
+    if (sx >= W / 2 - 150 && sx <= W / 2 + 150 && sy >= H * 0.61 && sy <= H * 0.73) {
+      bootAudio(); newRun(); state = "ready"; readyStartArmed = false;
+    }
+    return;
+  }
   const id = hit(e); if (CHIP_IDS.includes(id)) { if (!GESTURE_CHIPS.includes(id)) press(id); return; }
   ptrs.set(e.pointerId, id); press(id);
 });
@@ -2974,7 +2980,11 @@ addEventListener("keydown", e => {
   const a = KEYMAP[e.code];
   if (a || ["Space", "Enter", "KeyF", "KeyG", "KeyC", "KeyH", "KeyM", "KeyB", "KeyX", "KeyK", "KeyU"].includes(e.code)) e.preventDefault();
   if (e.repeat) return;
-  if (e.code === "Space" || e.code === "Enter") { bootAudio(); if (state === "crash") press("tap"); else if (state === "ready") begin(); return; }
+  if (e.code === "Space" || e.code === "Enter") {
+    bootAudio();
+    if (state === "start") { newRun(); state = "ready"; readyStartArmed = false; return; }
+    if (state === "crash") press("tap"); else if (state === "ready") begin(); return;
+  }
   if (e.code === "KeyF") { bootAudio(); cycleBike(e.shiftKey ? -1 : 1); return; }
   if (e.code === "KeyG") { bootAudio(); cycleHelm(); return; }
   if (e.code === "KeyC") { bootAudio(); cyclePaint(); return; }
@@ -3053,7 +3063,12 @@ function update(dt) {
    else timeScale = 1;
   const sdt = dt * timeScale, live = state === "ride" || state === "ready";
   const thrIn = live && held("thr") ? 1 : 0, brkIn = live && held("brk") ? 1 : 0;
-  if (state === "ready" && thrIn) begin();
+  // Do not auto-start the ride on page load. The rider-selection screen stays open
+  // until throttle is released once and then pressed by the player.
+  if (state === "ready") {
+    if (!thrIn) readyStartArmed = true;
+    else if (readyStartArmed) { readyStartArmed = false; begin(); }
+  }
   poseTrick = live ? activeTrick() : null;
   const fx = poseTrick ? TRICKS[poseTrick] : { dcx: 0, dch: 0 };
   sim.hold = [0, 0.85, 1][assistPref]; sim.holdMode = assistPref;
@@ -3414,6 +3429,43 @@ function drawSprite() {                                   // #all&sprite=4[&nori
   drawBikeBody(sp, c, gm, 0.3, "#cdd1dc");
   if (rid) riderNear(R, c, HELMETS[helmIdx], ha);
 }
+function drawStartScreen() {
+  // Landing/start screen shown on every page load. Clicking PLAY NOW enters rider selection.
+  g.save();
+  g.fillStyle = "rgba(4, 3, 10, .88)";
+  g.fillRect(0, 0, W, H);
+
+  // Warm red/orange horizon glow like the REDLINE landing page.
+  const grad = g.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, "rgba(120, 10, 20, .55)");
+  grad.addColorStop(.55, "rgba(35, 5, 12, .45)");
+  grad.addColorStop(1, "rgba(4, 3, 8, .78)");
+  g.fillStyle = grad; g.fillRect(0, 0, W, H);
+
+  // Decorative moon.
+  g.fillStyle = "rgba(255,220,190,.85)";
+  g.beginPath(); g.arc(W * .79, H * .25, Math.min(W,H) * .105, 0, 7); g.fill();
+  g.fillStyle = "rgba(150,70,60,.22)";
+  g.beginPath(); g.arc(W * .77, H * .23, 18, 0, 7); g.fill();
+  g.beginPath(); g.arc(W * .82, H * .29, 13, 0, 7); g.fill();
+
+  // Brand / headline.
+  redlineBadge(W / 2, H * .12, Math.min(52, W / 15), true);
+  txt("KEEP IT UP. DON'T LOOP", W / 2, H * .29, Math.min(54, W / 11), "#ff9f22", "center", FONT);
+  txt("IT.", W / 2, H * .38, Math.min(54, W / 11), "#ff9f22", "center", FONT);
+  txt("TWELVE O'CLOCK OR NOTHING", W / 2, H * .44, Math.min(22, W / 40), "#ffd23f", "center", SANS);
+
+  // Main Play Now button.
+  const bw = 300, bh = 72, bx = W / 2 - bw / 2, by = H * .61;
+  g.fillStyle = "#ff9f22"; rr(bx, by, bw, bh, 16); g.fill();
+  g.fillStyle = "rgba(255,255,255,.16)"; rr(bx + 4, by + 4, bw - 8, 18, 10); g.fill();
+  txt("PLAY NOW", W / 2, by + 47, 28, "#160b08", "center", FONT);
+  txt("BIKES     ·     HOW TO RIDE", W / 2, H * .82, 16, "rgba(255,255,255,.9)", "center", FONT);
+  txt("PRESS ENTER OR SPACE TO START", W / 2, H * .91, 12, "rgba(255,255,255,.55)", "center", SANS);
+
+  g.restore();
+}
+
 function draw() {
   if (DEV && HASH.has("sprite")) return drawSprite();
   g.save();
@@ -3431,6 +3483,7 @@ function draw() {
   const vg = g.createRadialGradient(W / 2, H / 2, H * 0.5, W / 2, H / 2, H * 0.95); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.45)"); g.fillStyle = vg; g.fillRect(0, 0, W, H);
   g.globalAlpha = 0.07; g.fillStyle = grainPat; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
   if (!(DEV && HASH.has("nohud"))) drawHUD();                         // #all&nohud: clean frames for art previews (local testing only)
+  if (state === "start") drawStartScreen();
 }
 
 const grainPat = (() => { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"), im = x.createImageData(128, 128); for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } x.putImageData(im, 0, 0); return g.createPattern(c, "repeat"); })();
@@ -3438,8 +3491,45 @@ const grainPat = (() => { const c = document.createElement("canvas"); c.width = 
 let last = performance.now();
 function frame(t) { const dt = Math.min(0.033, (t - last) / 1000); last = t; update(dt); draw(); requestAnimationFrame(frame); }
 document.addEventListener("visibilitychange", () => { last = performance.now(); if (document.hidden) { audio.mute(true); keys.clear(); ptrs.clear(); } else audio.mute(false); });
-newRun(); state = "ready";
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});   // offline play + installable app
+
+/* ---- ALWAYS START ON HOME ----
+   A normal reload, a new tab, and a browser back/forward-cache restore must
+   all land on the initial READY/HOME screen. Do not restore a running ride
+   from browser history or a URL hash. */
+function forceHomeOnLoad() {
+  try {
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  } catch (e) {
+    try { location.hash = ""; } catch (e2) {}
+  }
+  newRun();
+  state = "start";
+  readyStartArmed = false;
+  keys.clear();
+  ptrs.clear();
+  padWas = new Set();
+  last = performance.now();
+}
+
+forceHomeOnLoad();
+addEventListener("pageshow", forceHomeOnLoad);
+
+/* If an older service worker is still controlling the site, it can serve an old
+   index.html before this code gets a chance to run. Remove that stale controller
+   once, reload, and then always enter the Start screen. */
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.getRegistrations().then(rs => {
+    const old = rs.length > 0;
+    return Promise.all(rs.map(r => r.unregister())).then(() => {
+      if (old && !sessionStorage.getItem("wn_sw_refresh")) {
+        sessionStorage.setItem("wn_sw_refresh", "1");
+        location.reload();
+        return;
+      }
+      sessionStorage.removeItem("wn_sw_refresh");
+    });
+  }).catch(() => {});
+}
 requestAnimationFrame(frame);
 
 </script>
