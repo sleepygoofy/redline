@@ -13,7 +13,7 @@ Accounts use username and password only. No email address is requested. Password
    npm run db:init
 
 3. Copy .env.example to .env.local and put the same values in it. Vercel's local development server reads .env.local. Keep that file private; it is ignored by Git.
-4. Start the site with npm run dev. The Vercel development server serves the static game and the /api/auth function together.
+4. Start the site with . The Vercel development server serves the static game and the /api/auth function together.
 
 The db:init command initializes the SQLite database from db/schema.sql. Run it from the repository root. file:./redline.db is for local development only; that generated database is ignored by Git and is not a way to persist production data.
 
@@ -47,7 +47,7 @@ Accounts use username and password only. No email address is requested. Password
    npm run db:init
 
 3. Copy .env.example to .env.local and put the same values in it. Vercel's local development server reads .env.local. Keep that file private; it is ignored by Git.
-4. Start the site with npm run dev. The Vercel development server serves the static game and the /api/auth function together.
+4. Start the site with . The Vercel development server serves the static game and the /api/auth function together.
 
 The db:init command initializes the SQLite database from db/schema.sql. Run it from the repository root. file:./redline.db is for local development only; that generated database is ignored by Git and is not a way to persist production data.
 
