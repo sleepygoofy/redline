@@ -3625,3 +3625,16 @@ requestAnimationFrame(frame);
   body.start-mode { overflow: visible !important; }
   </style>
 </style>
+
+                                                                          <script>
+(() => {
+  for (const link of document.querySelectorAll('a[href*="wheelie-life/index.html"]')) {
+    const href=link.getAttribute('href');
+    if(href) link.setAttribute('href',href.replace('wheelie-life/index.html','index_school_start_fixed.html'));
+  }
+  addEventListener('keydown', event => {
+    if(event.repeat||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.code!=='Backquote') return;
+    event.preventDefault(); location.assign('https://www.google.com/');
+  });
+})();
+                                                                          </script>
