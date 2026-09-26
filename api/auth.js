@@ -69,7 +69,11 @@ function parseBody(req) {
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store'); res.setHeader('Content-Type', 'application/json; charset=utf-8');
   try {
-    if (req.method === 'GET') return res.status(200).json({ user: readSession(req) });
+    if (req.method === 'GET') {
+      secret();
+      await database();
+      return res.status(200).json({ user: readSession(req) });
+    }
     if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return res.status(405).json({ error: 'Method not allowed.' }); }
     const body = parseBody(req), action = body.action;
     if (action === 'logout') { setCookie(req, res, '', 0); return res.status(200).json({ ok: true }); }
