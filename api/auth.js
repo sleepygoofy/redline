@@ -1,39 +1,10 @@
 import { createHmac, randomBytes, scrypt as scryptCallback, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
+import { clearSession, createSession, getAuthenticatedUser, getDatabase, getSessionSecret } from './lib.js';
 const scrypt = promisify(scryptCallback);
-const SESSION_COOKIE = 'redline_session', SESSION_SECONDS = 1209600, WINDOW_SECONDS = 900, MAX_ATTEMPTS = 10;
+const WINDOW_SECONDS = 900, MAX_ATTEMPTS = 10;
 const SCRYPT = { N: 16384, r: 8, p: 1, maxmem: 67108864 };
-let client;
 function fail(status, message) { const error = new Error(message); error.status = status; throw error; }
-function secret() { const value = process.env.SESSION_SECRET; if (!value || value.length < 32) fail(503, 'Account service is not configured.'); return value; }
-async function database() {
-  if (client) return client;
-  const url = process.env.TURSO_DATABASE_URL, token = process.env.TURSO_AUTH_TOKEN;
-  if (!url || (!url.startsWith('file:') && !token)) fail(503, 'Account database is not configured.');
-  const { createClient } = await import('@libsql/client');
-  client = createClient({ url, ...(token ? { authToken: token } : {}) }); return client;
-}
-function setCookie(req, res, value, age) {
-  const secure = process.env.VERCEL === '1' || req.headers['x-forwarded-proto'] === 'https';
-  res.setHeader('Set-Cookie', [SESSION_COOKIE + '=' + value, 'Path=/', 'HttpOnly', 'SameSite=Lax', 'Max-Age=' + age, ...(secure ? ['Secure'] : [])].join('; '));
-}
-function sign(payload) {
-  const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
-  return body + '.' + createHmac('sha256', secret()).update(body).digest('base64url');
-}
-function readSession(req) {
-  const raw = req.headers.cookie || '';
-  const value = raw.split(';').map(part => part.trim()).find(part => part.startsWith(SESSION_COOKIE + '='))?.slice(SESSION_COOKIE.length + 1);
-  if (!value) return null;
-  try {
-    const [body, signature] = value.split('.'); if (!body || !signature) return null;
-    const expected = createHmac('sha256', secret()).update(body).digest(), actual = Buffer.from(signature, 'base64url');
-    if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return null;
-    const payload = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
-    if (!Number.isSafeInteger(payload.id) || typeof payload.username !== 'string' || payload.exp < Date.now()) return null;
-    return { id: payload.id, username: payload.username };
-  } catch { return null; }
-}
 async function hashPassword(password) {
   const salt = randomBytes(16), digest = Buffer.from(await scrypt(password, salt, 64, SCRYPT));
   return 'scrypt$' + SCRYPT.N + '$' + SCRYPT.r + '$' + SCRYPT.p + '$' + salt.toString('hex') + '$' + digest.toString('hex');
@@ -46,10 +17,10 @@ async function verifyPassword(password, encoded) {
   return valid && timingSafeEqual(digest, expected);
 }
 async function enforceRateLimit(req, username) {
-  const key = secret(), forwarded = req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || 'unknown';
+  const key = getSessionSecret(), forwarded = req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || 'unknown';
   const ip = String(forwarded).split(',').at(-1).trim();
   const bucket = createHmac('sha256', key).update(ip + '|' + username).digest('hex');
-  const windowId = Math.floor(Date.now() / (WINDOW_SECONDS * 1000)), db = await database();
+  const windowId = Math.floor(Date.now() / (WINDOW_SECONDS * 1000)), db = await getDatabase();
   await db.execute({ sql: 'INSERT INTO auth_limits (bucket, window_id, attempts) VALUES (?, ?, 1) ON CONFLICT(bucket) DO UPDATE SET attempts = CASE WHEN auth_limits.window_id = excluded.window_id THEN auth_limits.attempts + 1 ELSE 1 END, window_id = excluded.window_id', args: [bucket, windowId] });
   const result = await db.execute({ sql: 'SELECT attempts FROM auth_limits WHERE bucket = ?', args: [bucket] });   await db.execute({ sql: 'DELETE FROM auth_limits WHERE window_id < ?', args: [windowId - 1] });
   if (Number(result.rows[0]?.attempts || 0) > MAX_ATTEMPTS) {
@@ -70,32 +41,76 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store'); res.setHeader('Content-Type', 'application/json; charset=utf-8');
   try {
     if (req.method === 'GET') {
-      secret();
-      await database();
-      return res.status(200).json({ user: readSession(req) });
+      getSessionSecret();
+      const db = await getDatabase(), user = await getAuthenticatedUser(req, db);
+      return res.status(200).json({ user: user ? { id: Number(user.id), username: user.username, role: user.role } : null });
     }
     if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return res.status(405).json({ error: 'Method not allowed.' }); }
     const body = parseBody(req), action = body.action;
-    if (action === 'logout') { setCookie(req, res, '', 0); return res.status(200).json({ ok: true }); }
+    if (action === 'logout') { clearSession(req, res); return res.status(200).json({ ok: true }); }
+    if (typeof action === 'string' && action.startsWith('admin_')) {
+      const db = await getDatabase(), actor = await getAuthenticatedUser(req, db);
+      if (!actor) fail(401, 'Sign in to continue.');
+      if (actor.role !== 'overseer') fail(403, 'Overseer access required.');
+      if (action === 'admin_list') {
+        const [users, systems] = await Promise.all([
+          db.execute('SELECT id, username, role, created_at FROM users ORDER BY created_at DESC LIMIT 500'),
+          db.execute('SELECT id, name, purpose, enabled, created_at FROM system_accounts ORDER BY id'),
+        ]);
+        return res.status(200).json({ users: users.rows, systemAccounts: systems.rows });
+      }
+      if (action === 'admin_update_user') {
+        const id = Number(body.id), username = typeof body.username === 'string' ? body.username.trim().toLowerCase() : '';
+        const role = body.role;
+        if (!Number.isSafeInteger(id) || id < 1) fail(400, 'Choose a valid account.');
+        if (!/^[a-z0-9_]{3,20}$/.test(username)) fail(400, 'Username must be 3–20 letters, numbers, or underscores.');
+        if (!['rider', 'moderator', 'overseer'].includes(role)) fail(400, 'Choose a valid role.');
+        if (Number(actor.id) === id && role !== 'overseer') fail(400, 'You cannot remove your own Overseer role.');
+        const duplicate = await db.execute({ sql: 'SELECT id FROM users WHERE username = ? AND id != ?', args: [username, id] });
+        if (duplicate.rows.length) fail(409, 'That username is already taken.');
+        const target = await db.execute({ sql: 'SELECT id, role FROM users WHERE id = ?', args: [id] });
+        if (!target.rows.length) fail(404, 'Account not found.');
+        if (target.rows[0].role === 'overseer' && role !== 'overseer') {
+          const owners = await db.execute("SELECT COUNT(*) AS count FROM users WHERE role = 'overseer'");
+          if (Number(owners.rows[0].count) <= 1) fail(409, 'At least one Overseer account must remain.');
+        }
+        await db.execute({ sql: 'UPDATE users SET username = ?, role = ? WHERE id = ?', args: [username, role, id] });
+        return res.status(200).json({ ok: true });
+      }
+      if (action === 'admin_delete_user') {
+        const id = Number(body.id);
+        if (!Number.isSafeInteger(id) || id < 1) fail(400, 'Choose a valid account.');
+        if (Number(actor.id) === id) fail(400, 'You cannot delete your own account.');
+        const target = await db.execute({ sql: 'SELECT role FROM users WHERE id = ?', args: [id] });
+        if (!target.rows.length) fail(404, 'Account not found.');
+        if (target.rows[0].role === 'overseer') {
+          const owners = await db.execute("SELECT COUNT(*) AS count FROM users WHERE role = 'overseer'");
+          if (Number(owners.rows[0].count) <= 1) fail(409, 'At least one Overseer account must remain.');
+        }
+        await db.execute({ sql: 'DELETE FROM leaderboard WHERE user_id = ?', args: [id] });
+        await db.execute({ sql: 'DELETE FROM users WHERE id = ?', args: [id] });
+        return res.status(200).json({ ok: true });
+      }
+      fail(400, 'Choose a supported Overseer action.');
+    }
     const username = typeof body.username === 'string' ? body.username.trim().toLowerCase() : '';
     const password = typeof body.password === 'string' ? body.password : '';
     if (!/^[a-z0-9_]{3,20}$/.test(username)) fail(400, 'Username must be 3–20 letters, numbers, or underscores.');
     if (password.length < 12 || password.length > 128) fail(400, 'Password must be 12–128 characters.');
     await enforceRateLimit(req, username);
-    const db = await database(); let user;
+    const db = await getDatabase(); let user;
     if (action === 'signup') {
       const existing = await db.execute({ sql: 'SELECT id FROM users WHERE username = ?', args: [username] });
       if (existing.rows.length) fail(409, 'That username is already taken.');
       await db.execute({ sql: 'INSERT INTO users (username, password_hash) VALUES (?, ?)', args: [username, await hashPassword(password)] });
-      const created = await db.execute({ sql: 'SELECT id, username FROM users WHERE username = ?', args: [username] }); user = created.rows[0];
+      const created = await db.execute({ sql: 'SELECT id, username, role FROM users WHERE username = ?', args: [username] }); user = created.rows[0];
     } else if (action === 'login') {
-      const found = await db.execute({ sql: 'SELECT id, username, password_hash FROM users WHERE username = ?', args: [username] });
+      const found = await db.execute({ sql: 'SELECT id, username, password_hash, role FROM users WHERE username = ?', args: [username] });
       const candidate = found.rows[0], valid = await verifyPassword(password, candidate?.password_hash);
       if (!candidate || !valid) fail(401, 'Incorrect username or password.'); user = candidate;
     } else fail(400, 'Choose sign up or log in.');
-    const payload = { id: Number(user.id), username: user.username, exp: Date.now() + SESSION_SECONDS * 1000 };
-    setCookie(req, res, sign(payload), SESSION_SECONDS);
-    return res.status(action === 'signup' ? 201 : 200).json({ user: { username: payload.username } });
+    createSession(req, res, user);
+    return res.status(action === 'signup' ? 201 : 200).json({ user: { id: Number(user.id), username: user.username, role: user.role } });
   } catch (error) {
     const status = Number.isInteger(error?.status) ? error.status : 503;
     if (status >= 500) console.error('[auth] Account request failed:', error?.name || 'Error', error?.message || 'unknown error');

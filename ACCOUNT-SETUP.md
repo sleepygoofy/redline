@@ -41,3 +41,19 @@ The db:init command initializes SQLite from db/schema.sql. Run it from the repos
 ## Account rules
 
 Usernames are 3–20 letters, numbers, or underscores. Passwords are 12–128 characters. Sign-in attempts are rate limited. Sessions use an HttpOnly, SameSite cookie that expires after 14 days. Read the Terms of Service (terms.html) and Privacy Notice (privacy.html) before enabling accounts for users.
+
+## Roles, leaderboard, and Discord service identity
+
+Run `npm.cmd run db:init` after pulling updates to create/migrate the roles, global leaderboard, and system-account tables. The migration is safe to run more than once.
+
+Human accounts start with the `rider` role. `moderator` is available for future moderation features. `overseer` is the owner role and can edit usernames and roles or delete human accounts from the Overseer Panel. The panel protects the active owner's role and prevents deleting or demoting the last Overseer.
+
+Promote an existing account using the hosted database credentials in a private PowerShell session:
+
+   $env:TURSO_DATABASE_URL = 'libsql://YOUR-DATABASE.turso.io'
+   $env:TURSO_AUTH_TOKEN = 'YOUR-TURSO-TOKEN'
+   node scripts/set-user-role.mjs jraw overseer
+
+The command only changes an existing account; it never creates a user or password. Keep database credentials out of source control and chat.
+
+The public board shows each human account's best submitted single-run score. It accepts scores from the browser game, so it is not an anti-cheat-verified competition. The `redline-discord` entry is a disabled, non-login system principal reserved for future Discord integration. It has no password and is not included among human users or leaderboard entries.

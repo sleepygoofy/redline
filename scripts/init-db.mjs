@@ -13,6 +13,10 @@ try {
   const schema = await readFile(resolve('db/schema.sql'), 'utf8');
   const statements = schema.split(';').map((sql) => sql.trim()).filter(Boolean);
   for (const sql of statements) await client.execute(sql);
+  const userColumns = await client.execute('PRAGMA table_info(users)');
+  if (!userColumns.rows.some((column) => column.name === 'role')) {
+    await client.execute("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'rider' CHECK (role IN ('rider', 'moderator', 'overseer'))");
+  }
   console.info('SQLite schema initialized.');
 } finally {
   client.close();
