@@ -4,7 +4,7 @@
   document.head.appendChild(style);
   const menu = document.createElement('details');
   menu.id = 'accountMenu';
-  menu.open = new URLSearchParams(window.location.search).get('account') === '1';
+  menu.open = true;
   menu.innerHTML = '<summary id="accountSummary">ACCOUNT</summary><div id="accountPanel"><h2>REDLINE ACCOUNT</h2><form id="authForm"><label for="accountUsername">Username</label><input id="accountUsername" name="username" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required><label for="accountPassword">Password (12–128 characters)</label><input id="accountPassword" name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" required><button type="submit" value="login">LOG IN</button><button type="submit" value="signup">SIGN UP</button><label class="terms"><input id="acceptTerms" type="checkbox"><span>I agree to the <a href="/terms.html">Terms</a> and have read the <a href="/privacy.html">Privacy Notice</a>.</span></label></form><p id="accountMessage" role="status" aria-live="polite">No email required.</p><button id="logoutButton" type="button" hidden>LOG OUT</button></div>';
   document.body.appendChild(menu);
   const footer = document.querySelector('footer');
