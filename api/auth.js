@@ -51,7 +51,7 @@ async function enforceRateLimit(req, username) {
   const bucket = createHmac('sha256', key).update(ip + '|' + username).digest('hex');
   const windowId = Math.floor(Date.now() / (WINDOW_SECONDS * 1000)), db = database();
   await db.execute({ sql: 'INSERT INTO auth_limits (bucket, window_id, attempts) VALUES (?, ?, 1) ON CONFLICT(bucket) DO UPDATE SET attempts = CASE WHEN auth_limits.window_id = excluded.window_id THEN auth_limits.attempts + 1 ELSE 1 END, window_id = excluded.window_id', args: [bucket, windowId] });
-  const result = await db.execute({ sql: 'SELECT attempts FROM auth_limits WHERE bucket = ?', args: [bucket] });
+  const result = await db.execute({ sql: 'SELECT attempts FROM auth_limits WHERE bucket = ?', args: [bucket] });   await db.execute({ sql: 'DELETE FROM auth_limits WHERE window_id < ?', args: [windowId - 1] });
   if (Number(result.rows[0]?.attempts || 0) > MAX_ATTEMPTS) {
     const retry = (windowId + 1) * WINDOW_SECONDS - Math.floor(Date.now() / 1000);
     fail(429, 'Too many attempts. Try again in ' + Math.max(1, retry) + ' seconds.');
