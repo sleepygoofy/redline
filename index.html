@@ -3602,3 +3602,20 @@ requestAnimationFrame(frame);
   #logo { height: auto !important; }
   </style>
 </style>
+
+<style>
+  html:has(body.start-mode) {
+      height: 100% !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      touch-action: pan-y !important;
+  }
+  body.start-mode { overflow-y: visible !important; }
+  </style>
+<script>
+  for (const img of document.querySelectorAll("#bikeList img")) {
+      img.src = img.getAttribute("src").replace(/^redline-brand\//, "");
+  }
+</script>
+</script>
+</style>
