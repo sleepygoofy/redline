@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>REDLINE.LAT</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#05060f">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3478,3 +3479,115 @@ requestAnimationFrame(frame);
 </script>
 </body>
 </html>
+
+<script>
+(() => {
+  BIKE_ART[1].back = (gm, c) => {
+    dot(46, 17, 10.8, '#111216'); dot(46, 17, 8.2, '#292b32');
+    g.strokeStyle = '#d6a93c'; g.lineWidth = 1.5; g.beginPath(); g.arc(46, 17, 6.2, 0, 7); g.stroke(); dot(46, 17, 2, '#737987');
+    poly([[37,13],[62,12],[70,8],[42,6],[35,9]], '#30323a', {flat:true});
+    poly([[80,50],[47,51],[40,34],[46,22],[66,19],[79,33]], c.plastic);
+    poly([[73,46],[50,48],[45,34],[50,25],[65,23],[75,34]], shade(c.plastic,-0.12), {flat:true,lw:0.5});
+    poly([[55,47],[62,46],[53,24],[47,27],[44,33]], c.accent, {flat:true,lw:0.5});
+    poly([[76,45],[81,39],[72,30],[67,34]], c.accent, {flat:true,lw:0.5});
+    tube([[88,57],[70,55],[42,53],[38,36],[40,21]], c.frame, 4.6);
+    tube([[88,57],[75,39],[66,17],[49,8],[40,14]], c.frame, 4.2);
+    tube([[42,53],[12,56],[-7,60]], c.frame, 2.7); tube([[39,30],[18,43],[2,57]], c.frame, 2.3);
+    tube([[72,54],[42,52.5]], shade(c.frame,0.35), 1.1, {flat:true});
+    poly([[33,46],[22,46],[22,40],[33,40]], '#121318', {lw:0.6});
+    tube([[42,18],[37,29],[36,41]], '#343640', 2.3);
+    for(let k=0;k<3;k++) tube([[28+k*3,47],[29+k*3,44]], '#969ba5', 0.7, {flat:true});
+    poly([[60,10],[72,9],[82,12],[77,16],[63,15]], '#17191e');
+    poly([[62,60],[64,56],[22,54],[-5,57],[-10,61],[3,62],[24,59],[57,63]], c.seat);
+    g.strokeStyle='rgba(255,255,255,.12)'; g.lineWidth=.7; g.beginPath(); g.moveTo(-3,59); g.lineTo(57,61.2); g.stroke();
+    poly([[-2,58],[-16,61],[-35,68],[-31,70],[-12,64],[2,62]], '#15161b');
+    poly([[-19,61],[-24,62.3],[-22,60.4],[-18,59.6]], '#ff3b3b', {flat:true,lw:0.3});
+    poly([[90,57],[81,63],[61,62],[55,57],[63,53],[84,54]], '#15161b');
+    g.save(); g.translate(72,58.3); g.scale(1,-1); g.font='3.5px '+FONT; g.textAlign='center'; g.fillStyle='#d9dbe2'; g.fillText('LIGHT BEE X',0,0); g.restore();
+    dot(43,35,1,'#d9dbe2'); dot(75,40,1,'#d9dbe2');
+  };
+  BIKE_ART[1].front = (gm, c) => {
+    const F=gm.Fa,T=gm.T,u=gm.dUp,n=[u[1],-u[0]],P=(s,o)=>[T[0]+u[0]*s+n[0]*o,T[1]+u[1]*s+n[1]*o];
+    poly([[F[0]-34,F[1]+39],[F[0]-8,F[1]+44],[F[0]+16,F[1]+40],[F[0]+34,F[1]+31],[F[0]+37,F[1]+35],[F[0]+18,F[1]+46],[F[0]-8,F[1]+49],[F[0]-36,F[1]+44]], '#15161a');
+    poly([P(18,3),P(16,10),P(9,15),P(-3,15),P(-13,10),P(-14,5),P(-7,2)], c.plastic);
+    poly([P(12,8),P(10,11),P(1,12),P(-7,10),P(-7,7)], '#111319', {flat:true,lw:0.5});
+    poly([P(8,9),P(6,10.5),P(-4,10),P(-4,8)], '#fff2c8', {flat:true,lw:0.4});
+    poly([P(15,5),P(12,7),P(7,6),P(8,4)], c.accent, {flat:true,lw:0.4});
+    poly([P(-8,3),P(-13,5),P(-13,8),P(-9,10)], shade(c.plastic,-0.25), {flat:true,lw:0.5});
+    const L=P(2,10); g.globalCompositeOperation='lighter'; const lg=g.createRadialGradient(L[0],L[1],0,L[0],L[1],8); lg.addColorStop(0,'rgba(255,240,200,.42)'); lg.addColorStop(1,'rgba(255,240,200,0)'); g.fillStyle=lg; g.beginPath(); g.arc(L[0],L[1],8,0,7); g.fill(); g.globalCompositeOperation='source-over';
+    tube([P(3,1),P(6,5)], '#15161b', 2);
+  };
+  BIKE_ART[10].back = (gm, c) => {
+    dot(52,20,12,'#17191f'); dot(52,20,9,'#343740'); dot(52,20,6.4,'#1c1e25');
+    g.strokeStyle='#9ea4b1'; g.lineWidth=1.2; g.beginPath(); g.arc(52,20,7.2,0,7); g.stroke();
+    for(let k=0;k<8;k++){const a=k*Math.PI/4;tube([[52+Math.cos(a)*6,20+Math.sin(a)*6],[52+Math.cos(a)*10,20+Math.sin(a)*10]],'#747987',0.8,{flat:true});}
+    poly([[36,7],[69,7],[75,12],[69,4],[42,3],[35,8]],'#30323a',{flat:true});
+    tube([[96,63],[80,50],[61,34],[47,23]],c.frame,9); tube([[94,56],[86,34],[72,12],[50,8],[44,16]],c.frame,5.4);
+    tube([[96,63],[80,50],[61,34],[47,23]],shade(c.frame,0.32),1.8,{flat:true});
+    tube([[42,50],[16,55],[-14,60]],'#8d93a1',2.8); tube([[40,34],[18,44],[2,54]],'#8d93a1',2.4);
+    poly([[95,67],[89,76],[66,72],[42,65],[34,53],[38,39],[52,29],[70,28],[85,40],[92,53]],c.plastic);
+    poly([[90,75],[97,67],[91,53],[84,41],[80,45],[86,59],[88,70]],shade(c.plastic,-0.22),{flat:true,lw:0.5});
+    poly([[40,41],[63,31],[69,35],[43,47]],c.accent,{flat:true,lw:0.5});
+    poly([[45,63],[59,67],[69,70],[63,73],[46,68]],shade(c.plastic,0.22),{flat:true,lw:0.5});
+    for(let k=0;k<4;k++) tube([[79+k*2.2,48-k*.4],[83+k*2.2,59-k*.4]],'#111217',1,{flat:true});
+    tube([[39,39],[46,30],[61,27]],'#252730',1.1,{flat:true});
+    poly([[36,58],[7,58],[2,46],[12,34],[30,40]],c.plastic);
+    poly([[30,55],[10,55],[8,47],[14,39],[27,43]],shade(c.plastic,.12),{flat:true,lw:.5});
+    poly([[-8,60],[-2,63.6],[66,66.4],[78,62.4],[64,58],[0,56]],c.seat);
+    g.strokeStyle='rgba(255,255,255,.1)';g.lineWidth=.7;for(let k=0;k<8;k++){g.beginPath();g.moveTo(4+k*7,57.3);g.lineTo(6+k*7,63.3);g.stroke();}
+    poly([[10,58],[-14,61.5],[-34,71],[-27,73.5],[-10,66.5],[14,63]],c.plastic);
+    poly([[-26,71.4],[-32,70.2],[-30.4,68.6],[-25,69.6]],'#ff3b3b',{flat:true});
+    poly([[97,67],[90,76],[67,72],[61,67],[68,64],[89,66]],'#111217');
+    g.save();g.translate(78,40);g.rotate(.57);g.scale(1,-1);g.font='5px '+FONT;g.textAlign='center';g.fillStyle=c.logo||'#fff';g.fillText('STING R',0,0);g.restore();
+    g.save();g.translate(18,48);g.scale(1,-1);g.font='4px '+FONT;g.textAlign='center';g.fillStyle='#f2f2f4';g.fillText('MX4',0,0);g.restore();
+  };
+  BIKE_ART[10].front = (gm, c) => {
+    const F=gm.Fa,T=gm.T,u=gm.dUp,n=[u[1],-u[0]],P=(s,o)=>[T[0]+u[0]*s+n[0]*o,T[1]+u[1]*s+n[1]*o],Q=(s,o)=>[F[0]+u[0]*s+n[0]*o,F[1]+u[1]*s+n[1]*o];
+    poly([Q(7,-4.2),Q(27,-4.6),Q(27,1.4),Q(7,2.8)],'#15161b',{lw:.8});
+    poly([[F[0]-38,F[1]+44],[F[0]-8,F[1]+50],[F[0]+18,F[1]+46],[F[0]+38,F[1]+36],[F[0]+41,F[1]+40],[F[0]+22,F[1]+51],[F[0]-8,F[1]+56],[F[0]-40,F[1]+50]],c.plastic);
+    poly([[F[0]+18,F[1]+46],[F[0]+38,F[1]+36],[F[0]+41,F[1]+40],[F[0]+22,F[1]+49]],c.accent,{flat:true,lw:.5});
+    poly([P(20,4),P(19,12),P(11,18),P(-4,17),P(-15,13),P(-17,7),P(-10,3)],c.plastic);
+    poly([P(11,8),P(11,14),P(4,16),P(-7,14),P(-8,8)],'#17191f',{flat:true,lw:.5});
+    poly([P(8,9),P(8,13),P(2,14),P(-5,12)],'#fff3cf',{flat:true,lw:.4});
+    poly([P(-10,4),P(-15,7),P(-13,11),P(-8,13)],c.accent,{flat:true,lw:.4});
+    const L=P(1,12);g.globalCompositeOperation='lighter';const lg=g.createRadialGradient(L[0],L[1],0,L[0],L[1],9);lg.addColorStop(0,'rgba(255,240,200,.45)');lg.addColorStop(1,'rgba(255,240,200,0)');g.fillStyle=lg;g.beginPath();g.arc(L[0],L[1],9,0,7);g.fill();g.globalCompositeOperation='source-over';
+    const G=gm.sp.grips;poly([[G[0]-1,G[1]-3.4],[G[0]+9,G[1]+.6],[G[0]+7.4,G[1]+5],[G[0]-2,G[1]+2.4]],'#15161b',{lw:.8});
+  };
+  maskFace = function() {
+    g.save();
+    g.beginPath(); g.moveTo(1,-5.2); g.quadraticCurveTo(7,-6.2,13,-4.4); g.lineTo(13.6,-1.5); g.quadraticCurveTo(8,-0.5,2,-1.8); g.closePath();
+    g.fillStyle='#08090c'; g.fill(); g.strokeStyle='#050507'; g.lineWidth=1; g.stroke();
+    g.beginPath(); g.ellipse(7.5,-2.7,4.2,1.15,-.08,0,7); g.fillStyle=SKIN; g.fill();
+    g.beginPath(); g.ellipse(9.3,-2.7,.8,.8,0,0,7); g.fillStyle='#18120f'; g.fill();
+    g.beginPath(); g.moveTo(2.4,-4.2); g.quadraticCurveTo(8,-5.4,12.5,-4); g.strokeStyle='rgba(255,255,255,.2)'; g.lineWidth=.65; g.stroke();
+    poly([[7,-.8],[13,-1.7],[14,1.8],[11,5],[6,4.2],[4,2]],'#15171d',{lw:.6});
+    for(let k=0;k<4;k++) tube([[7+k*1.5,1.2],[7.5+k*1.5,2.2]],'#68707d',.45,{flat:true});
+    g.restore();
+  };
+  maskHead = function() {
+    headPath();
+    const cloth=g.createLinearGradient(-8,-13,9,12); cloth.addColorStop(0,'#292b32'); cloth.addColorStop(.48,'#101116'); cloth.addColorStop(1,'#050609');
+    g.fillStyle=cloth; g.fill(); g.lineWidth=1.6; g.strokeStyle='#030406'; g.stroke();
+    g.save(); headPath(); g.clip();
+    g.strokeStyle='rgba(210,215,225,.12)'; g.lineWidth=.55;
+    for(let k=-10;k<=12;k+=2){g.beginPath();g.moveTo(k,12);g.quadraticCurveTo(k-2,2,k+1,-12);g.stroke();}
+    g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=.8;g.beginPath();g.moveTo(-8,-8);g.quadraticCurveTo(-3,-12,3,-12);g.stroke();
+    g.restore();
+    maskFace();
+    tube([[-8,5],[-4,8],[2,8.4]],'#555b66',.7,{flat:true});
+    for(let k=0;k<5;k++) dot(-4+k*2,8+Math.sin(k*.6)*.3,.22,'#c2c5cc');
+  };
+  addEventListener('keydown', event => {
+    if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.code !== 'Backquote') return;
+    event.preventDefault(); location.assign('https://www.google.com/');
+  });
+  const panel=document.createElement('aside'); panel.setAttribute('aria-label','YouTube music video');
+  panel.style.cssText='position:fixed;right:16px;bottom:16px;z-index:1000;width:min(340px,calc(100vw - 32px));padding:8px;box-sizing:border-box;border:1px solid rgba(255,255,255,.24);border-radius:12px;background:rgba(7,8,18,.96);color:#fff;font:12px Arial,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.6)';
+  const bar=document.createElement('div'); bar.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 7px';
+  const title=document.createElement('strong'); title.textContent='MUSIC VIDEO';
+  const close=document.createElement('button'); close.type='button'; close.textContent='Close'; close.setAttribute('aria-label','Close music video player'); close.style.cssText='border:1px solid #747783;border-radius:6px;background:#151722;color:#fff;padding:4px 8px;cursor:pointer'; close.addEventListener('click',()=>panel.remove());
+  const frame=document.createElement('iframe'); frame.title='YouTube music video'; frame.src='https://www.youtube-nocookie.com/embed/bQgxuJ9cno4?controls=1&rel=0&playsinline=1'; frame.allow='encrypted-media; picture-in-picture; web-share'; frame.allowFullscreen=true; frame.referrerPolicy='strict-origin-when-cross-origin'; frame.style.cssText='display:block;width:100%;height:200px;border:0;border-radius:8px;background:#000';
+  bar.append(title,close); panel.append(bar,frame); document.body.append(panel);
+})();
+</script>
