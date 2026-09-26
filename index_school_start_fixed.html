@@ -1600,15 +1600,26 @@ const BIKE_ART = [
       { frame: "#c8202c", plastic: "#141519", accent: "#f4f4f6", seat: "#15161a", jersey: "#c8202c" }],
     back(gm, c) {
       const A = gm.A;
+      const rearFender = [];
+      for (let d = 146; d >= 34; d -= 8) rearFender.push([A[0] + Math.cos(d * Math.PI / 180) * 41, A[1] + Math.sin(d * Math.PI / 180) * 41]);
+      for (let d = 34; d <= 146; d += 8) rearFender.push([A[0] + Math.cos(d * Math.PI / 180) * 37, A[1] + Math.sin(d * Math.PI / 180) * 37]);
+      poly(rearFender, "#17191f", { lw: 0.8 });                                                                  // close-fitting rear tyre hugger
+      const fenderEdge = [];
+      for (let d = 142; d >= 38; d -= 12) fenderEdge.push([A[0] + Math.cos(d * Math.PI / 180) * 40, A[1] + Math.sin(d * Math.PI / 180) * 40]);
+      tube(fenderEdge, c.accent, 1.3, { flat: true });
       // twin coil-over shocks, seat rail down to the swingarm just ahead of the axle
       const sb = [A[0] + (46 - A[0]) * 0.16, A[1] + (-6 - A[1]) * 0.16 + 3];
       for (const o of [1.6, -1.6]) { const top = [2 + o, 45], dx = sb[0] - top[0], dy = sb[1] - top[1];
         tube([top, [top[0] + dx * 0.3, top[1] + dy * 0.3]], "#1b1c22", 4.2); spring([top[0] + dx * 0.3, top[1] + dy * 0.3], [sb[0] - dx * 0.08, sb[1] - dy * 0.08], 6, 3, o > 0 ? c.accent : shade(c.accent, -0.35), 1.3); }
-      // battery pack hung in the main triangle: rounded black box, frame tubes over its edges
-      poly([[18, 43], [100, 43], [86, 30], [66, 13], [54, 4], [46, 2], [38, 9], [26, 29]], c.plastic);
-      g.fillStyle = "rgba(255,255,255,.07)"; g.beginPath(); g.moveTo(26, 40); g.lineTo(94, 40); g.lineTo(84, 33); g.lineTo(34, 33); g.closePath(); g.fill();
-      g.save(); g.translate(62, 26); g.scale(1, -1); g.font = `8px ${FONT}`; g.textAlign = "center"; g.fillStyle = c.accent; g.fillText("SUPER73", 0, 0); g.restore();
-      dot(84, 36, 1.6, "#5dffb0");                                                                               // charge-port LED
+      // broad sculpted battery shell and faux tank make the step-through frame read as a mini-moto
+      poly([[14, 44], [19, 36], [31, 26], [39, 12], [49, 4], [58, 4], [69, 13], [82, 24], [97, 33], [103, 41], [96, 47], [20, 47]], c.plastic);
+      poly([[22, 41], [34, 27], [43, 13], [51, 8], [57, 9], [69, 20], [83, 31], [95, 38], [91, 43], [25, 43]], "#24262d", { lw: 0.9 });
+      poly([[32, 40], [44, 18], [51, 11], [57, 12], [62, 18], [51, 41]], c.accent, { flat: true, lw: 0.6 });
+      poly([[57, 40], [68, 24], [74, 29], [66, 41]], shade(c.accent, -0.25), { flat: true, lw: 0.5 });
+      tube([[25, 38], [40, 38]], "rgba(255,255,255,.28)", 1.1, { flat: true });
+      for (let k = 0; k < 3; k++) tube([[72 + k * 4, 36 - k], [76 + k * 4, 33 - k]], "#747986", 1, { flat: true });
+      g.save(); g.translate(77, 25); g.scale(1, -1); g.font = `bold 5.6px ${FONT}`; g.textAlign = "center"; g.fillStyle = "#f4f1e8"; g.fillText("SUPER73", 0, 0); g.restore();
+      dot(88, 39, 1.8, "#5dffb0");                                                                               // charge-port LED
       tube([[12, 45], [A[0], A[1]]], c.frame, 4.4);                                                            // seat stay
       tube([[14, 45.5], [27, 24], [46, -6]], c.frame, 5.6);                                                    // seat tube
       tube([[106, 40], [88, 25], [62, 6], [46, -6]], c.frame, 7.4);                                            // down tube
@@ -1620,16 +1631,20 @@ const BIKE_ART = [
       // bottom bracket: chainring, crank arm and flat pedal
       dot(46, -6, 8.6, "#2a2c34"); dot(46, -6, 6, "#9aa0b2"); dot(46, -6, 4.2, "#2a2c34"); tube([[46, -6], [46, -23]], "#2c2e38", 3.2, { flat: true }); dot(46, -6, 2.2, "#c9cede");
       // long flat bench: leather, piped edge, stitched seam
-      poly([[-16, 49], [-14, 53.8], [-6, 57], [52, 57], [62, 54.8], [66, 51], [58, 47.6], [-8, 47.6]], c.seat);
-      g.strokeStyle = shade(c.seat, 0.35); g.lineWidth = 0.8; g.setLineDash([1.6, 1.4]); g.beginPath(); g.moveTo(-8, 55); g.lineTo(54, 55); g.moveTo(-10, 50); g.lineTo(58, 50); g.stroke(); g.setLineDash([]);
+      poly([[-18, 48], [-16, 53], [-9, 57], [49, 57], [60, 55], [67, 51], [62, 48], [-10, 46.5]], c.seat);
+      g.strokeStyle = shade(c.seat, 0.35); g.lineWidth = 0.8; g.setLineDash([1.6, 1.4]); g.beginPath(); g.moveTo(-10, 54.5); g.lineTo(54, 54.5); g.moveTo(-11, 49.5); g.lineTo(59, 50.5); g.stroke(); g.setLineDash([]);
+      tube([[-11, 47.5], [58, 48.5]], "#111216", 1.1, { flat: true });                                       // defined lower seat piping
       tail([-4, 45], () => { poly([[-4, 46.6], [-24, 44.6], [-28, 41], [-6, 42.4]], "#1a1b22"); tube([[-6, 45], [-15, 47.5]], "#16171d", 2.4, { flat: true }); poly([[-18, 47], [-13.6, 47], [-13.6, 49.6], [-18, 49.6]], "#ff3b3b", { flat: true, lw: 0.5 }); });   // tail light
     },
     front(gm, c) {
       const F = gm.Fa, T = gm.T, dUp = gm.dUp;
       tube([[T[0] - dUp[0] * 3, T[1] - dUp[1] * 3], [T[0] - dUp[0] * 22, T[1] - dUp[1] * 22]], c.frame, 7.4);   // head tube
+      poly([[98, 68], [103, 72], [112, 69], [116, 63], [114, 55], [107, 53], [100, 57]], c.plastic);
+      poly([[101, 66], [105, 69], [111, 67], [106, 64]], c.accent, { flat: true, lw: 0.5 });
+      tube([[102, 57], [108, 61]], c.frame, 3.4);                                                               // compact headlight bracket
       // round LED headlight with a halo ring, on a bracket off the head tube
-      tube([[102, 56], [107, 59]], "#1c1d24", 2.6); dot(109, 60, 7, "#1a1b21"); dot(110.4, 60, 5.2, "#2c2e36");
-      g.strokeStyle = "#fff6c8"; g.lineWidth = 1.2; g.beginPath(); g.arc(110.4, 60, 4.4, 0, 7); g.stroke(); dot(110.8, 60, 2.6, "#fff6c8");
+      dot(109, 60, 8.1, "#0c0d11"); dot(110.4, 60, 6.2, c.accent); dot(110.4, 60, 4.7, "#2c2e36");
+      g.strokeStyle = "#fff6c8"; g.lineWidth = 1.4; g.beginPath(); g.arc(110.4, 60, 4.4, 0, 7); g.stroke(); dot(110.8, 60, 2.6, "#fff6c8");
       const fen = []; for (let d = 120; d >= 46; d -= 8) fen.push([F[0] + Math.cos(d * Math.PI / 180) * 41, F[1] + Math.sin(d * Math.PI / 180) * 41]);
       for (let d = 46; d <= 120; d += 8) fen.push([F[0] + Math.cos(d * Math.PI / 180) * 44.5, F[1] + Math.sin(d * Math.PI / 180) * 44.5]);
       poly(fen, "#1a1b22");                                                                                    // short fender hugging the tyre
