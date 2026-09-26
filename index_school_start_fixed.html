@@ -3587,7 +3587,7 @@ requestAnimationFrame(frame);
   const bar=document.createElement('div'); bar.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 7px';
   const title=document.createElement('strong'); title.textContent='MUSIC VIDEO';
   const close=document.createElement('button'); close.type='button'; close.textContent='Close'; close.setAttribute('aria-label','Close music video player'); close.style.cssText='border:1px solid #747783;border-radius:6px;background:#151722;color:#fff;padding:4px 8px;cursor:pointer'; close.addEventListener('click',()=>panel.remove());
-  const frame=document.createElement('iframe'); frame.title='YouTube music video'; frame.src='https://www.youtube-nocookie.com/embed/bQgxuJ9cno4?controls=1&rel=0&playsinline=1'; frame.allow='encrypted-media; picture-in-picture; web-share'; frame.allowFullscreen=true; frame.referrerPolicy='strict-origin-when-cross-origin'; frame.style.cssText='display:block;width:100%;height:200px;border:0;border-radius:8px;background:#000';
+  const frame=document.createElement('iframe'); frame.title='YouTube music video'; frame.src='https://www.youtube-nocookie.com/embed/bQgxuJ9cno4?controls=1&rel=0&playsinline=1';   frame.allow='encrypted-media; picture-in-picture';frame.allowFullscreen=true; frame.referrerPolicy='strict-origin-when-cross-origin'; frame.style.cssText='display:block;width:100%;height:200px;border:0;border-radius:8px;background:#000';
   bar.append(title,close); panel.append(bar,frame); document.body.append(panel);
 })();
 </script>
