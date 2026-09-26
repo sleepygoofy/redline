@@ -1,0 +1,13 @@
+{
+  "name": "redline-lat",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "db:init": "node scripts/init-db.mjs",
+    "dev": "npx vercel dev"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.15.15"
+  }
+}
