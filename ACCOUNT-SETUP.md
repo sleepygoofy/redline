@@ -4,29 +4,36 @@ Accounts use username and password only. No email address is requested. Password
 
 ## Local development on Windows
 
-1. Install Node.js 20 or newer, then run npm install from the repository root.
-2. Set up a local SQLite database and a development-only session secret in PowerShell:
+1. Install Node.js 20 or newer, then run npm.cmd install from the repository root in PowerShell.
+2. Set up a local SQLite database and a development-only session secret:
 
    $env:TURSO_DATABASE_URL = 'file:./redline.db'
    $env:TURSO_AUTH_TOKEN = ''
-   $env:SESSION_SECRET = node -p "require('node:crypto').randomBytes(32).toString('hex')"
-   npm run db:init
+   $env:SESSION_SECRET = (node -p "require('node:crypto').randomBytes(32).toString('hex')")
+   npm.cmd run db:init
 
 3. Add those three values to .env.local for the local Vercel server. If Vercel link has already created .env.local, edit that file instead of overwriting it. Preserve its VERCEL_OIDC_TOKEN entry. Keep .env.local private; it is ignored by Git.
-4. Start the site with npm run local. This runs Vercel locally so the static game and /api/auth function are served together.
+4. In PowerShell, load the account variables from .env.local and start the site:
 
-On Windows, the libsql native module may require the Microsoft Visual C++ Redistributable 2015–2022 (x64). If npm run db:init fails with ERR_DLOPEN_FAILED or a missing DLL, install that runtime and retry.
+   Get-Content .env.local | ForEach-Object {
+     if ($_ -match '^(TURSO_DATABASE_URL|TURSO_AUTH_TOKEN|SESSION_SECRET)=(.*)$') {
+       Set-Item -Path "Env:$($Matches[1])" -Value $Matches[2]
+     }
+   }
+   npm.cmd run local
+
+On Windows, the libsql native module may require the Microsoft Visual C++ Redistributable 2015–2022 (x64). If npm.cmd run db:init fails with ERR_DLOPEN_FAILED or a missing DLL, install that runtime and retry.
 
 The db:init command initializes SQLite from db/schema.sql. Run it from the repository root. file:./redline.db is for local development only; that generated database is ignored by Git and is not persistent production storage.
 
 ## Hosted setup (Turso + Vercel)
 
 1. Create a SQLite database with Turso and obtain its database URL and auth token.
-2. Initialize that hosted database from your local PowerShell session:
+2. Initialize that hosted database from PowerShell:
 
    $env:TURSO_DATABASE_URL = 'libsql://YOUR-DATABASE.turso.io'
    $env:TURSO_AUTH_TOKEN = 'YOUR-TURSO-TOKEN'
-   npm run db:init
+   npm.cmd run db:init
 
 3. In Vercel project settings, add TURSO_DATABASE_URL, TURSO_AUTH_TOKEN, and SESSION_SECRET for Production (and Preview if needed). Generate a unique session secret with node -p "require('node:crypto').randomBytes(32).toString('hex')"; use at least 32 random bytes. Never use the sample value from .env.example in production.
 4. Redeploy after setting the environment variables. Signup and login return a configuration error until the hosted database and session secret are available.
