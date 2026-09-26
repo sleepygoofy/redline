@@ -3591,3 +3591,29 @@ requestAnimationFrame(frame);
   bar.append(title,close); panel.append(bar,frame); document.body.append(panel);
 })();
 </script>
+
+<script>
+(() => {
+  const panel=document.querySelector('aside[aria-label="YouTube music video"]');
+  if(!panel) return;
+  const frame=panel.querySelector('iframe');
+  const close=panel.querySelector('button[aria-label="Close music video player"]');
+  if(!frame||!close) throw new Error('YouTube player controls are missing');
+  const button=document.createElement('button');
+  button.type='button'; button.textContent='▶ PLAY MUSIC'; button.setAttribute('aria-label','Play YouTube music video');
+  button.style.cssText='position:fixed;right:16px;bottom:16px;z-index:1001;border:1px solid rgba(255,255,255,.32);border-radius:999px;background:#11131c;color:#fff;padding:10px 16px;font:700 13px Arial,sans-serif;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.45)';
+  panel.hidden=true; panel.style.display='none';
+  frame.loading='lazy';
+  button.addEventListener('click',()=>{
+    if(!panel.isConnected) document.body.append(panel);
+    panel.hidden=false; panel.style.display='block';
+    frame.allow='autoplay; encrypted-media; picture-in-picture';
+    frame.src='https://www.youtube-nocookie.com/embed/bQgxuJ9cno4?autoplay=1&controls=1&rel=0&playsinline=1';
+    button.textContent='♫ MUSIC PLAYER OPEN'; button.setAttribute('aria-label','Music player is open');
+  });
+  close.addEventListener('click',()=>{
+    frame.src='about:blank'; button.textContent='▶ PLAY MUSIC'; button.setAttribute('aria-label','Play YouTube music video');
+  },{capture:true});
+  document.body.append(button);
+})();
+</script>
