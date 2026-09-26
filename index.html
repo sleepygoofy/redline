@@ -3575,3 +3575,14 @@ requestAnimationFrame(frame);
   })();
 </script>
 </script>
+
+<script>
+  (() => {
+      const cursor = document.getElementById("cursor");
+      if (!cursor || !matchMedia("(pointer: fine)").matches) return;
+      addEventListener("mousemove", event => {
+            cursor.style.transform = `translate(${event.clientX}px, ${event.clientY}px)`;
+      });
+  })();
+</script>
+</script>
