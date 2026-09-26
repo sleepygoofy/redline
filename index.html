@@ -3561,3 +3561,17 @@ requestAnimationFrame(frame);
 </div>
 </body>
 </html>
+
+<script>
+  (() => {
+      const wheel = document.getElementById("wheel");
+      if (!wheel || wheel.childElementCount) return;
+      let svg = '<circle r="21" fill="#0b0b0d"/>';
+      for (let i = 0; i < 22; i++) svg += `<rect x="-2" y="-23.5" width="4" height="4" rx="1" fill="#0b0b0d" transform="rotate(${i * 360 / 22})"/>`;
+      svg += '<circle r="14" fill="none" stroke="#cfd2da" stroke-width="2.4"/>';
+      for (let i = 0; i < 12; i++) svg += `<line x1="0" y1="-3" x2="0" y2="-13.5" stroke="rgba(220,224,232,.8)" stroke-width="1" transform="rotate(${i * 30 + (i % 2 ? 8 : -8)})"/>`;
+      svg += '<circle r="4.2" fill="#ff2a2a"/><circle r="1.6" fill="#f4efe8"/>';
+      wheel.innerHTML = svg;
+  })();
+</script>
+</script>
