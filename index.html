@@ -49,7 +49,12 @@ body.game-mode{display:flex!important;overflow:hidden!important;touch-action:non
 body.game-mode #startPage{display:none!important;}
 body.game-mode #gameLayer{display:block!important;}
 </style>
+<link rel="stylesheet" href="/redesign.css">
 
+<script src="/vendor/gsap.min.js" defer></script>
+<script src="/vendor/howler.min.js" defer></script>
+<script src="/vendor/phaser.min.js" defer></script>
+<script src="/ui-fx.js" defer></script>
 <script src="/account.js" defer></script>
 <script src="/owner.js" defer></script>
 <script src="/leaderboard.js" defer></script>
@@ -58,12 +63,12 @@ body.game-mode #gameLayer{display:block!important;}
 <div id="startPage">
 <img id="logo" src="redline-logo-full.png" alt="REDLINE.LAT" width="1774" height="887">
 <a id="logo-link" href="#ride" aria-label="Back to the top"></a>
-<header class="top"><nav class="nav"><a href="#bikes">BIKES</a><a href="#how">HOW TO RIDE</a></nav><a class="btn-play" href="wheelie-life/index.html"><span>PLAY NOW</span></a></header>
-<section id="ride" aria-label="Scroll to ride"><div class="stage" id="stage"><canvas id="scene"></canvas><div class="caption" id="cap1"><span class="grad">THE CITY IS YOURS AFTER DARK</span><small>scroll to twist the throttle</small></div><div class="caption" id="cap2"><span class="grad">KEEP IT UP. DON'T LOOP IT.</span><small>twelve o'clock or nothing</small></div><img id="rider" src="sprite-rider.png" alt="" width="645" height="612"><div class="post"><nav class="signs"><a class="sign go" href="wheelie-life/index.html" style="--r:-2deg"><small>REDLINE.LAT</small>PRESS TO RIDE ▸</a><a class="sign" href="#bikes" style="--r:1.5deg">PICK YOUR BIKE</a><a class="sign" href="#how" style="--r:-1deg">HOW TO RIDE</a></nav></div><div class="hint" id="hint"><div class="mouse"></div>SCROLL TO RIDE</div></div></section>
+<header class="top"><nav class="nav"><a href="#bikes">THE GARAGE</a><a href="#globalLeaderboard">LEADERBOARD</a><a href="#how">HOW TO RIDE</a></nav><a class="btn-play" href="wheelie-life/index.html"><span>ENTER THE RIDE ↗</span></a></header>
+<section id="ride" aria-label="Scroll to ride"><div class="stage" id="stage"><canvas id="scene"></canvas><div class="hero-copy"><p class="hero-kicker">LOS ANGELES · AFTER DARK</p><h1>Own the <em>night.</em></h1><p>Throttle up, find the balance point, and make the city yours. One more run is always the right call.</p><div class="hero-actions"><a class="btn-play" href="wheelie-life/index.html"><span>START RIDING ↗</span></a><a class="hero-link" href="#bikes">PICK YOUR MACHINE ↓</a></div></div><div class="hero-index">01 / CITY AFTER DARK</div><div class="caption" id="cap1"><span class="grad">THE CITY IS YOURS AFTER DARK</span><small>scroll to twist the throttle</small></div><div class="caption" id="cap2"><span class="grad">KEEP IT UP. DON'T LOOP IT.</span><small>twelve o'clock or nothing</small></div><img id="rider" src="sprite-rider.png" alt="" width="645" height="612"><div class="post"><nav class="signs"><a class="sign go" href="wheelie-life/index.html" style="--r:-2deg"><small>REDLINE.LAT</small>PRESS TO RIDE ▸</a><a class="sign" href="#bikes" style="--r:1.5deg">PICK YOUR BIKE</a><a class="sign" href="#how" style="--r:-1deg">HOW TO RIDE</a></nav></div><div class="hint" id="hint"><div class="mouse"></div>SCROLL TO EXPLORE</div></div></section>
 <section class="page" id="bikes"><div class="wrap"><p class="kicker">the garage</p><br><h2><span class="grad">PICK YOUR BIKE</span></h2><p class="lead">Every bike rides different. More power pulls the front up harder, more balance gives you room at the top, more speed means longer runs.</p><div class="bikes" id="bikeList"></div></div></section>
 <section id="globalLeaderboard" aria-labelledby="leaderboardHeading"><div class="leaderboardWrap"><p>GLOBAL RIDERS</p><h2 id="leaderboardHeading">TOP SCORES</h2><p>Best single-run scores from signed-in riders.</p><table><thead><tr><th>Rank</th><th>Rider</th><th>Score</th><th>Bike</th></tr></thead><tbody data-leaderboard-rows></tbody></table><p data-leaderboard-status role="status" aria-live="polite">Loading global scores…</p></div></section>
 <section class="page" id="how"><div class="wrap"><p class="kicker">the basics</p><br><h2><span class="grad">HOW TO RIDE</span></h2><p class="lead">Hold both to build revs, drop the brake to pop it, then feather the gas to live at the balance point. Stack tricks while you're up for the multiplier.</p><div class="how"><div class="card"><h3>KEYBOARD</h3><div class="keys"><div class="key"><kbd>D</kbd>Gas</div><div class="key"><kbd>A</kbd>Brake</div><div class="key"><kbd>A</kbd>+<kbd>D</kbd>Launch</div><div class="key"><kbd>W</kbd>No hands</div><div class="key"><kbd>X</kbd>One hander</div><div class="key"><kbd>R</kbd>Knee on bike</div><div class="key"><kbd>S</kbd>Stand up</div><div class="key"><kbd>E</kbd>Seat stand</div><div class="key"><kbd>Q</kbd>Hand drag</div><div class="key"><kbd>F</kbd>Swap bike</div><div class="key"><kbd>G</kbd>Headgear</div><div class="key"><kbd>H</kbd>Outfit</div></div><p class="phone"><b>On your phone:</b> hold the right pad for throttle and the left for brake, trick buttons sit top right. Add it to your home screen and it plays full screen, offline.</p></div><div class="card"><h3>TRICKS</h3><ul class="tricks"><li><span>KNEE ON BIKE</span><b>×2</b></li><li><span>STAND UP</span><b>×3</b></li><li><span>ONE HANDER</span><b>×3</b></li><li><span>SEAT STAND</span><b>×4</b></li><li><span>HAND DRAG</span><b>×4</b></li><li><span>NO HANDS</span><b>×5</b></li><li class="combo"><span>CRUISER</span><b>×7</b></li><li class="combo"><span>SPREAD EAGLE</span><b>×9</b></li><li class="combo"><span>SKY STAND</span><b>×10</b></li></ul></div></div></div></section>
-<section class="final" id="play"><p class="kicker">no brakes tonight</p><br><h2><span class="grad">PRESS TO RIDE</span></h2><br><a class="btn-play" href="wheelie-life/index.html"><span>PLAY REDLINE.LAT ▸</span></a></section>
+<section class="final" id="play"><p class="kicker">THE CITY IS STILL AWAKE</p><br><h2><span class="grad">YOUR NEXT RUN STARTS NOW</span></h2><br><a class="btn-play" href="wheelie-life/index.html"><span>PLAY REDLINE.LAT ↗</span></a></section>
 <footer>© redline.lat · <a href="#ride">back to the top</a></footer><canvas id="fx"></canvas><div id="cursor" aria-hidden="true"><svg viewBox="-24 -24 48 48" id="wheel"></svg></div>
 </div>
 <script>
@@ -91,6 +96,7 @@ function openBuiltInGame(ev) {
   if (ev) ev.preventDefault();
   const gameLayerEl = document.getElementById("gameLayer");
   if (!gameLayerEl) return;
+  window.RedlineUI?.transition("start");
   startPageEl.style.display = "none";
   gameLayerEl.style.display = "block";
   document.body.classList.remove("start-mode");
@@ -2944,7 +2950,12 @@ function updateRider(dt) {
 }
 
 /* ---- popups / particles ---- */
-const popup = (text, sub, col) => { popups.push({ text, sub, col: col || "#fff", t: 0 }); if (popups.length > 4) popups.shift(); };
+const popup = (text, sub, col) => {
+  const item = { text, sub, col: col || "#fff", t: 0, uiY: 0, uiScale: 1, uiAlpha: 1 };
+  popups.push(item);
+  if (popups.length > 4) popups.shift();
+  window.RedlineUI?.animateScorePopup(item);
+};
 function addScore(n) { run.score += n * [1, 0.85, 0.7][assistPref]; }
 function puff(x, y, n, spread, up, col, size) {
   for (let i = 0; i < n; i++) particles.push({ x: x + (Math.random() - 0.5) * 0.1, y, vx: (Math.random() - 0.5) * spread - 0.6, vy: Math.random() * up, life: 0.5 + Math.random() * 0.5, t: 0, size: size * (0.6 + Math.random() * 0.8), type: "dust", col });
@@ -3118,16 +3129,16 @@ function activeTrick() {
   const on = TRICK_ORDER.filter(held); if (!on.length) return null;
   const key = on.join("+"); return TRICKS[key] ? key : on[on.length - 1];
 }
-function begin() { if (state === "ready") state = "ride"; }
+function begin() { if (state === "ready") { state = "ride"; window.RedlineUI?.transition("start"); } }
 function restart() {
   if (T - crashAtT < 0.55) return;
-  curBike = selBike; newRun(); state = "ride";
+  curBike = selBike; newRun(); state = "ride"; window.RedlineUI?.transition("start");
 }
 /* ---- crash ---- */
 function bodyToWorld(px, py) { const a = axles(sim, P); return [a.rx + (px * a.c - py * a.sn) / 100, a.ry + (px * a.sn + py * a.c) / 100]; }
 function doCrash(reason) {
   if (state === "crash") return;
-  endWheelie(true); state = "crash"; crashT = 0; crashAtT = T; crashReason = reason; deaths++; shake = 18; audio.crash();
+  endWheelie(true); state = "crash"; crashT = 0; crashAtT = T; crashReason = reason; deaths++; shake = 18; audio.crash(); window.RedlineUI?.transition("crash");
   const R = solveRider(rider.pos), pts = {}, names = { head: R.head, chest: R.chest, hip: R.hip, kF: R.kF, fF: R.fF, kB: R.kB, fB: R.fB, eF: R.eF, hF: R.hF, eB: R.eB, hB: R.hB };
   for (const k in names) { const w = bodyToWorld(names[k][0], names[k][1]); pts[k] = { x: w[0], y: w[1], px: w[0] - (sim.vx * 1.05 + (Math.random() - 0.3)) / 60, py: w[1] - (sim.vy + 1.5 + Math.random()) / 60 }; }
   rag = { pts, cons: [["head", "chest", 0.23], ["chest", "hip", 0.5], ["hip", "kF", 0.46], ["kF", "fF", 0.46], ["hip", "kB", 0.46], ["kB", "fB", 0.46], ["chest", "eF", 0.3], ["eF", "hF", 0.31], ["chest", "eB", 0.3], ["eB", "hB", 0.31]] };
@@ -3363,20 +3374,26 @@ function drawHUD() {
   // danger vignette
   const dng = clamp((sim.th - 1.15) / 0.32, 0, 1) * (state === "ride" ? 1 : 0);
   if (dng > 0) { const v = g.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.85); v.addColorStop(0, "rgba(255,40,70,0)"); v.addColorStop(1, `rgba(255,40,70,${0.45 * dng})`); g.fillStyle = v; g.fillRect(0, 0, W, H); }
-  spaced(true); txt("SCORE", 26, 30, 13, "rgba(255,255,255,.65)", "left", SANS); spaced(false);
-  txt(Math.floor(run.shown).toLocaleString(), 24, 80, 54, "#fff", "left");
-  redlineBadge(22, 138, 16, false);
-  spaced(true); txt("DISTANCE", 26, 106, 11, "rgba(255,255,255,.6)", "left", SANS); txt("SPEED", 150, 106, 11, "rgba(255,255,255,.6)", "left", SANS); spaced(false);
-  txt(Math.floor(run.dist * 3.281).toLocaleString() + " ft", 26, 128, 22, "#fff", "left"); txt(Math.round(Math.abs(sim.vx) * 2.237) + " mph", 150, 128, 22, "#fff", "left");
+  redlineBadge(22, 12, 13, false);
+  g.fillStyle = "rgba(7,10,16,.74)"; rr(16, 44, 230, 126, 12); g.fill();
+  g.strokeStyle = "rgba(229,255,84,.22)"; g.lineWidth = 1; g.stroke();
+  spaced(true); txt(state === "ride" ? "RUN SCORE" : "BEST THIS RUN", 30, 67, 10, "rgba(223,231,239,.62)", "left", SANS); spaced(false);
+  txt(Math.floor(run.shown).toLocaleString(), 28, 112, 44, "#f4f5ef", "left", FONT);
+  g.fillStyle = "rgba(255,255,255,.09)"; g.fillRect(30, 124, 198, 1);
+  spaced(true); txt("DISTANCE", 30, 143, 9, "rgba(223,231,239,.5)", "left", SANS); txt("SPEED", 145, 143, 9, "rgba(223,231,239,.5)", "left", SANS); spaced(false);
+  txt(Math.floor(run.dist * 3.281).toLocaleString() + " ft", 30, 161, 15, "#f4f5ef", "left", FONT);
+  txt(Math.round(Math.abs(sim.vx) * 2.237) + " mph", 145, 161, 15, "#e5ff54", "left", FONT);
   // mission tracker
   if (state !== "crash") {
-
-    const ma = state === "ready" ? 0.95 : 0.7; g.fillStyle = "rgba(10,8,26,.42)"; rr(16, 198, 246, 78, 10); g.fill(); spaced(true); txt("MISSIONS", 26, 214, 10, "rgba(255,255,255,.55)", "left", SANS, ma); spaced(false);
+    const ma = state === "ready" ? 0.95 : 0.82, mx = W - 258, my = 104;
+    g.fillStyle = "rgba(7,10,16,.68)"; rr(mx, my, 242, 104, 10); g.fill();
+    g.strokeStyle = "rgba(255,255,255,.12)"; g.lineWidth = 1; g.stroke();
+    spaced(true); txt("TONIGHT'S OBJECTIVES", mx + 13, my + 19, 9, "rgba(223,231,239,.58)", "left", SANS, ma); spaced(false);
     mis.forEach((id, i) => {
-      const ms = MISSIONS[id], done = run.mdone.has(i), v = Math.min(ms.m(run), ms.n), pv = ms.n >= 100 ? Math.floor(v).toLocaleString() : (Number.isInteger(v) ? v : v.toFixed(1));
-      txt((done ? "✓ " : "• ") + ms.t, 26, 232 + i * 19, 12, done ? "#5dffb0" : "#fff", "left", SANS, ma);
-      if (!done) { g.fillStyle = "rgba(255,255,255,.18)"; g.fillRect(26, 236 + i * 19, 150, 2.5); g.fillStyle = "#7be0ff"; g.fillRect(26, 236 + i * 19, 150 * clamp(v / ms.n, 0, 1), 2.5); }
-      else txt("+" + ms.rw, 26 + 166, 232 + i * 19, 11, "#5dffb0", "left", SANS, ma);
+      const ms = MISSIONS[id], done = run.mdone.has(i), v = Math.min(ms.m(run), ms.n), rowY = my + 39 + i * 19;
+      txt((done ? "✓" : "0" + (i + 1)) + "  " + ms.t, mx + 13, rowY, 10, done ? "#e5ff54" : "#edf0e9", "left", SANS, ma);
+      g.fillStyle = "rgba(255,255,255,.14)"; g.fillRect(mx + 14, rowY + 5, 204, 2);
+      g.fillStyle = done ? "#e5ff54" : "#ff604b"; g.fillRect(mx + 14, rowY + 5, 204 * clamp(v / ms.n, 0, 1), 2);
     });
   }
   // district banner
@@ -3387,7 +3404,7 @@ function drawHUD() {
     txt(banner.text, W / 2, H - 68, 26, "#ffd23f", "center"); g.globalAlpha = 1;
   }
   // centre stack: wheelie, trick, combo
-  let y = 74;
+  let y = 77;
   if (state === "ride" && run.wT > 0.4) { txt("WHEELIE  " + run.wT.toFixed(1) + "s", W / 2, y, 28, "#ffd23f", "center"); y += 32; }
   if (state === "ride" && run.sT > 0.4) { txt("STOPPIE  " + run.sT.toFixed(1) + "s", W / 2, y, 26, "#7be0ff", "center"); y += 32; }
   if (state === "ride" && run.trick) { txt(TRICKS[run.trick].name + "  ×" + TRICKS[run.trick].mult, W / 2, y, 22, "#ff6bb0", "center"); y += 30; }
@@ -3396,8 +3413,11 @@ function drawHUD() {
     g.fillStyle = "rgba(255,255,255,.2)"; rr(W / 2 - 60, y, 120, 5, 3); g.fill(); g.fillStyle = "#7be0ff"; rr(W / 2 - 60, y, 120 * clamp(run.comboT / 6, 0, 1), 5, 3); g.fill(); y += 22;
   }
   popups.forEach((p, i) => {
-    const f = p.t / 1.9, e = Math.min(1, p.t * 6), y = 232 - i * 50 - f * 24; g.globalAlpha = 1 - Math.pow(f, 3);
-    txt(p.text, SX0 + 170, y, 20 + 6 * (1 - e), p.col, "left"); txt(p.sub, SX0 + 170, y + 22, 16, "#fff", "left"); g.globalAlpha = 1;
+    const f = p.t / 1.9, e = Math.min(1, p.t * 6), x = clamp(SX0 + 170, 318, W - 300), y = 250 - i * 50 + (p.uiY || 0);
+    g.save(); g.globalAlpha = p.uiAlpha === undefined ? 1 - Math.pow(f, 3) : p.uiAlpha;
+    g.translate(x, y); g.scale(p.uiScale || 1, p.uiScale || 1);
+    txt(p.text, 0, 0, 20 + 6 * (1 - e), p.col, "left"); txt(p.sub, 0, 22, 16, "#fff", "left");
+    g.restore();
   });
   // chips (work with mouse, touch and keyboard)
   for (const c of CHIPS) {
@@ -3410,26 +3430,28 @@ function drawHUD() {
   // bike card
   if (label.t > 0 || state === "ready") {
     const b = BIKES[selBike], al = state === "ready" ? 1 : clamp(label.t, 0, 1);
-    g.globalAlpha = al; g.fillStyle = "rgba(10,8,26,.66)"; rr(20, H - 150, 330, 100, 12); g.fill();
-    const ttl = b.art.name + (b.art.gas ? "  ·  GAS" : "  ·  ELECTRIC"); g.font = `20px ${FONT}`;
-    txt(ttl, 34, H - 122, Math.min(20, 20 * 302 / g.measureText(ttl).width), "#fff", "left");                  // shrink long names to fit the card
-    txt(HELM_NAMES[helmIdx] + "  ·  " + OUTFITS[outIdx].name, 34, H - 102, 12, "rgba(255,255,255,.65)", "left", SANS);
-    const lab = ["POWER", "BALANCE", "SPEED"]; for (let i = 0; i < 3; i++) { txt(lab[i], 34 + i * 100, H - 88, 10, "rgba(255,255,255,.55)", "left", SANS); for (let d = 0; d < 5; d++) { g.fillStyle = d < b.stats[i] ? "#7be0ff" : "rgba(255,255,255,.18)"; g.fillRect(34 + i * 100 + d * 14, H - 84, 11, 5); } }
+    g.globalAlpha = al; g.fillStyle = "rgba(7,10,16,.78)"; rr(18, H - 146, 306, 112, 10); g.fill();
+    g.strokeStyle = "rgba(229,255,84,.18)"; g.lineWidth = 1; g.stroke();
+    spaced(true); txt("GARAGE  /  SELECTED RIDE", 30, H - 126, 9, "rgba(223,231,239,.55)", "left", SANS); spaced(false);
+    const ttl = b.art.name + (b.art.gas ? "  ·  GAS" : "  ·  ELECTRIC"); g.font = `17px ${FONT}`;
+    txt(ttl, 30, H - 104, Math.min(17, 17 * 278 / g.measureText(ttl).width), "#f4f5ef", "left");
+    txt(HELM_NAMES[helmIdx] + "  ·  " + OUTFITS[outIdx].name, 30, H - 85, 10, "rgba(223,231,239,.6)", "left", SANS);
+    const lab = ["POWER", "BALANCE", "SPEED"]; for (let i = 0; i < 3; i++) { txt(lab[i], 30 + i * 90, H - 67, 8, "rgba(223,231,239,.5)", "left", SANS); for (let d = 0; d < 5; d++) { g.fillStyle = d < b.stats[i] ? "#e5ff54" : "rgba(255,255,255,.15)"; g.fillRect(30 + i * 90 + d * 12, H - 61, 9, 4); } }
     let nx = null; const cand = (thr, nm) => { if (!DEV && thr > lifetime && (!nx || thr < nx[0])) nx = [thr, nm]; };
     BIKES.forEach(k => cand(k.unlock, k.art.name)); HELMETS.forEach((h, i) => cand(HELM_UNLOCK[i], HELM_NAMES[i])); OUTFITS.forEach(o => cand(o.unlock, o.name + " outfit"));
-    txt(nx ? "NEXT UNLOCK: " + nx[1] + " at " + nx[0].toLocaleString() + " total  (" + (nx[0] - lifetime).toLocaleString() + " to go)" : "EVERYTHING UNLOCKED", 34, H - 62, 11, "#ffd23f", "left", SANS);
+    txt(nx ? "NEXT UP: " + nx[1] + "  ·  " + (nx[0] - lifetime).toLocaleString() + " XP TO GO" : "EVERYTHING UNLOCKED", 30, H - 44, 9, "#e5ff54", "left", SANS);
     g.globalAlpha = 1;
   }
   if (state === "ready") {
     const pulse = 0.75 + 0.25 * Math.sin(T * 4);
-    redlineBadge(W / 2, 84, 38, true);                                              // the game's name
-    txt(touch ? "HOLD THROTTLE TO RIDE" : "HOLD  D  TO RIDE", W / 2, 178, 22, "#ffd23f", "center", FONT, pulse);
-    txt("hold A + D to build speed  ·  release A to pop the wheelie  ·  D raises the front, A lowers it", W / 2, 198, 15, "rgba(255,255,255,.7)", "center", SANS);
+    redlineBadge(W / 2, 90, 31, true);
+    txt(touch ? "READY WHEN YOU ARE" : "HOLD  D  TO RIDE", W / 2, 183, 20, "#e5ff54", "center", FONT, pulse);
+    txt(touch ? "THROTTLE TO DROP IN" : "A + D BUILD SPEED  /  RELEASE A TO POP", W / 2, 203, 11, "rgba(223,231,239,.72)", "center", SANS);
     // leaderboard for this device
-    const bx = W - 296, by = 200, rows = Math.min(5, board.length);
-    g.fillStyle = "rgba(10,8,26,.55)"; rr(bx, by, 272, 34 + Math.max(1, rows) * 20, 10); g.fill();
-    g.strokeStyle = "rgba(255,255,255,.16)"; g.lineWidth = 1; g.stroke();
-    spaced(true); txt("LEADERBOARD", bx + 14, by + 20, 10, "rgba(255,255,255,.55)", "left", SANS); spaced(false);
+    const bx = W - 270, by = 224, rows = Math.min(4, board.length);
+    g.fillStyle = "rgba(7,10,16,.76)"; rr(bx, by, 252, 34 + Math.max(1, rows) * 20, 10); g.fill();
+    g.strokeStyle = "rgba(255,255,255,.12)"; g.lineWidth = 1; g.stroke();
+    spaced(true); txt("LOCAL BESTS", bx + 14, by + 20, 9, "rgba(223,231,239,.6)", "left", SANS); spaced(false);
     txt("RIDER #" + DEVICE, bx + 258, by + 20, 10, "#7be0ff", "right", SANS);
     if (!rows) txt("no runs yet — set one", bx + 14, by + 42, 12, "rgba(255,255,255,.5)", "left", SANS);
     for (let i = 0; i < rows; i++) {

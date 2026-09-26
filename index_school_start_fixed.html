@@ -13,9 +13,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="redline.lat">
+<script src="/vendor/gsap.min.js" defer></script>
+<script src="/vendor/howler.min.js" defer></script>
+<script src="/vendor/phaser.min.js" defer></script>
+<script src="/ui-fx.js" defer></script>
 <script src="/account.js" defer></script>
 <script src="/owner.js" defer></script>
 <script src="/leaderboard.js" defer></script>
+<link rel="stylesheet" href="/redesign.css">
 <style>
   /* Bungee (SIL OFL), subset to Latin and inlined so the game is one offline file */
   @font-face{font-family:"Bungee";src:url(data:font/woff2;base64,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) format("woff2");font-display:block}
@@ -2866,7 +2871,12 @@ function updateRider(dt) {
 }
 
 /* ---- popups / particles ---- */
-const popup = (text, sub, col) => { popups.push({ text, sub, col: col || "#fff", t: 0 }); if (popups.length > 4) popups.shift(); };
+const popup = (text, sub, col) => {
+  const item = { text, sub, col: col || "#fff", t: 0, uiY: 0, uiScale: 1, uiAlpha: 1 };
+  popups.push(item);
+  if (popups.length > 4) popups.shift();
+  window.RedlineUI?.animateScorePopup(item);
+};
 function addScore(n) { run.score += n * [1, 0.85, 0.7][assistPref]; }
 function puff(x, y, n, spread, up, col, size) {
   for (let i = 0; i < n; i++) particles.push({ x: x + (Math.random() - 0.5) * 0.1, y, vx: (Math.random() - 0.5) * spread - 0.6, vy: Math.random() * up, life: 0.5 + Math.random() * 0.5, t: 0, size: size * (0.6 + Math.random() * 0.8), type: "dust", col });
@@ -3040,16 +3050,16 @@ function activeTrick() {
   const on = TRICK_ORDER.filter(held); if (!on.length) return null;
   const key = on.join("+"); return TRICKS[key] ? key : on[on.length - 1];
 }
-function begin() { if (state === "ready") state = "ride"; }
+function begin() { if (state === "ready") { state = "ride"; window.RedlineUI?.transition("start"); } }
 function restart() {
   if (T - crashAtT < 0.55) return;
-  curBike = selBike; newRun(); state = "ride";
+  curBike = selBike; newRun(); state = "ride"; window.RedlineUI?.transition("start");
 }
 /* ---- crash ---- */
 function bodyToWorld(px, py) { const a = axles(sim, P); return [a.rx + (px * a.c - py * a.sn) / 100, a.ry + (px * a.sn + py * a.c) / 100]; }
 function doCrash(reason) {
   if (state === "crash") return;
-  endWheelie(true); state = "crash"; crashT = 0; crashAtT = T; crashReason = reason; deaths++; shake = 18; audio.crash();
+  endWheelie(true); state = "crash"; crashT = 0; crashAtT = T; crashReason = reason; deaths++; shake = 18; audio.crash(); window.RedlineUI?.transition("crash");
   const R = solveRider(rider.pos), pts = {}, names = { head: R.head, chest: R.chest, hip: R.hip, kF: R.kF, fF: R.fF, kB: R.kB, fB: R.fB, eF: R.eF, hF: R.hF, eB: R.eB, hB: R.hB };
   for (const k in names) { const w = bodyToWorld(names[k][0], names[k][1]); pts[k] = { x: w[0], y: w[1], px: w[0] - (sim.vx * 1.05 + (Math.random() - 0.3)) / 60, py: w[1] - (sim.vy + 1.5 + Math.random()) / 60 }; }
   rag = { pts, cons: [["head", "chest", 0.23], ["chest", "hip", 0.5], ["hip", "kF", 0.46], ["kF", "fF", 0.46], ["hip", "kB", 0.46], ["kB", "fB", 0.46], ["chest", "eF", 0.3], ["eF", "hF", 0.31], ["chest", "eB", 0.3], ["eB", "hB", 0.31]] };
@@ -3280,20 +3290,26 @@ function drawHUD() {
   // danger vignette
   const dng = clamp((sim.th - 1.15) / 0.32, 0, 1) * (state === "ride" ? 1 : 0);
   if (dng > 0) { const v = g.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.85); v.addColorStop(0, "rgba(255,40,70,0)"); v.addColorStop(1, `rgba(255,40,70,${0.45 * dng})`); g.fillStyle = v; g.fillRect(0, 0, W, H); }
-  spaced(true); txt("SCORE", 26, 30, 13, "rgba(255,255,255,.65)", "left", SANS); spaced(false);
-  txt(Math.floor(run.shown).toLocaleString(), 24, 80, 54, "#fff", "left");
-  redlineBadge(22, 138, 16, false);
-  spaced(true); txt("DISTANCE", 26, 106, 11, "rgba(255,255,255,.6)", "left", SANS); txt("SPEED", 150, 106, 11, "rgba(255,255,255,.6)", "left", SANS); spaced(false);
-  txt(Math.floor(run.dist * 3.281).toLocaleString() + " ft", 26, 128, 22, "#fff", "left"); txt(Math.round(Math.abs(sim.vx) * 2.237) + " mph", 150, 128, 22, "#fff", "left");
+  redlineBadge(22, 12, 13, false);
+  g.fillStyle = "rgba(7,10,16,.74)"; rr(16, 44, 230, 126, 12); g.fill();
+  g.strokeStyle = "rgba(229,255,84,.22)"; g.lineWidth = 1; g.stroke();
+  spaced(true); txt(state === "ride" ? "RUN SCORE" : "BEST THIS RUN", 30, 67, 10, "rgba(223,231,239,.62)", "left", SANS); spaced(false);
+  txt(Math.floor(run.shown).toLocaleString(), 28, 112, 44, "#f4f5ef", "left", FONT);
+  g.fillStyle = "rgba(255,255,255,.09)"; g.fillRect(30, 124, 198, 1);
+  spaced(true); txt("DISTANCE", 30, 143, 9, "rgba(223,231,239,.5)", "left", SANS); txt("SPEED", 145, 143, 9, "rgba(223,231,239,.5)", "left", SANS); spaced(false);
+  txt(Math.floor(run.dist * 3.281).toLocaleString() + " ft", 30, 161, 15, "#f4f5ef", "left", FONT);
+  txt(Math.round(Math.abs(sim.vx) * 2.237) + " mph", 145, 161, 15, "#e5ff54", "left", FONT);
   // mission tracker
   if (state !== "crash") {
-
-    const ma = state === "ready" ? 0.95 : 0.7; g.fillStyle = "rgba(10,8,26,.42)"; rr(16, 198, 246, 78, 10); g.fill(); spaced(true); txt("MISSIONS", 26, 214, 10, "rgba(255,255,255,.55)", "left", SANS, ma); spaced(false);
+    const ma = state === "ready" ? 0.95 : 0.82, mx = W - 258, my = 104;
+    g.fillStyle = "rgba(7,10,16,.68)"; rr(mx, my, 242, 104, 10); g.fill();
+    g.strokeStyle = "rgba(255,255,255,.12)"; g.lineWidth = 1; g.stroke();
+    spaced(true); txt("TONIGHT'S OBJECTIVES", mx + 13, my + 19, 9, "rgba(223,231,239,.58)", "left", SANS, ma); spaced(false);
     mis.forEach((id, i) => {
-      const ms = MISSIONS[id], done = run.mdone.has(i), v = Math.min(ms.m(run), ms.n), pv = ms.n >= 100 ? Math.floor(v).toLocaleString() : (Number.isInteger(v) ? v : v.toFixed(1));
-      txt((done ? "✓ " : "• ") + ms.t, 26, 232 + i * 19, 12, done ? "#5dffb0" : "#fff", "left", SANS, ma);
-      if (!done) { g.fillStyle = "rgba(255,255,255,.18)"; g.fillRect(26, 236 + i * 19, 150, 2.5); g.fillStyle = "#7be0ff"; g.fillRect(26, 236 + i * 19, 150 * clamp(v / ms.n, 0, 1), 2.5); }
-      else txt("+" + ms.rw, 26 + 166, 232 + i * 19, 11, "#5dffb0", "left", SANS, ma);
+      const ms = MISSIONS[id], done = run.mdone.has(i), v = Math.min(ms.m(run), ms.n), rowY = my + 39 + i * 19;
+      txt((done ? "✓" : "0" + (i + 1)) + "  " + ms.t, mx + 13, rowY, 10, done ? "#e5ff54" : "#edf0e9", "left", SANS, ma);
+      g.fillStyle = "rgba(255,255,255,.14)"; g.fillRect(mx + 14, rowY + 5, 204, 2);
+      g.fillStyle = done ? "#e5ff54" : "#ff604b"; g.fillRect(mx + 14, rowY + 5, 204 * clamp(v / ms.n, 0, 1), 2);
     });
   }
   // district banner
@@ -3304,7 +3320,7 @@ function drawHUD() {
     txt(banner.text, W / 2, H - 68, 26, "#ffd23f", "center"); g.globalAlpha = 1;
   }
   // centre stack: wheelie, trick, combo
-  let y = 74;
+  let y = 77;
   if (state === "ride" && run.wT > 0.4) { txt("WHEELIE  " + run.wT.toFixed(1) + "s", W / 2, y, 28, "#ffd23f", "center"); y += 32; }
   if (state === "ride" && run.sT > 0.4) { txt("STOPPIE  " + run.sT.toFixed(1) + "s", W / 2, y, 26, "#7be0ff", "center"); y += 32; }
   if (state === "ride" && run.trick) { txt(TRICKS[run.trick].name + "  ×" + TRICKS[run.trick].mult, W / 2, y, 22, "#ff6bb0", "center"); y += 30; }
@@ -3313,8 +3329,11 @@ function drawHUD() {
     g.fillStyle = "rgba(255,255,255,.2)"; rr(W / 2 - 60, y, 120, 5, 3); g.fill(); g.fillStyle = "#7be0ff"; rr(W / 2 - 60, y, 120 * clamp(run.comboT / 6, 0, 1), 5, 3); g.fill(); y += 22;
   }
   popups.forEach((p, i) => {
-    const f = p.t / 1.9, e = Math.min(1, p.t * 6), y = 232 - i * 50 - f * 24; g.globalAlpha = 1 - Math.pow(f, 3);
-    txt(p.text, SX0 + 170, y, 20 + 6 * (1 - e), p.col, "left"); txt(p.sub, SX0 + 170, y + 22, 16, "#fff", "left"); g.globalAlpha = 1;
+    const f = p.t / 1.9, e = Math.min(1, p.t * 6), x = clamp(SX0 + 170, 318, W - 300), y = 250 - i * 50 + (p.uiY || 0);
+    g.save(); g.globalAlpha = p.uiAlpha === undefined ? 1 - Math.pow(f, 3) : p.uiAlpha;
+    g.translate(x, y); g.scale(p.uiScale || 1, p.uiScale || 1);
+    txt(p.text, 0, 0, 20 + 6 * (1 - e), p.col, "left"); txt(p.sub, 0, 22, 16, "#fff", "left");
+    g.restore();
   });
   // chips (work with mouse, touch and keyboard)
   for (const c of CHIPS) {
@@ -3327,26 +3346,28 @@ function drawHUD() {
   // bike card
   if (label.t > 0 || state === "ready") {
     const b = BIKES[selBike], al = state === "ready" ? 1 : clamp(label.t, 0, 1);
-    g.globalAlpha = al; g.fillStyle = "rgba(10,8,26,.66)"; rr(20, H - 150, 330, 100, 12); g.fill();
-    const ttl = b.art.name + (b.art.gas ? "  ·  GAS" : "  ·  ELECTRIC"); g.font = `20px ${FONT}`;
-    txt(ttl, 34, H - 122, Math.min(20, 20 * 302 / g.measureText(ttl).width), "#fff", "left");                  // shrink long names to fit the card
-    txt(HELM_NAMES[helmIdx] + "  ·  " + OUTFITS[outIdx].name, 34, H - 102, 12, "rgba(255,255,255,.65)", "left", SANS);
-    const lab = ["POWER", "BALANCE", "SPEED"]; for (let i = 0; i < 3; i++) { txt(lab[i], 34 + i * 100, H - 88, 10, "rgba(255,255,255,.55)", "left", SANS); for (let d = 0; d < 5; d++) { g.fillStyle = d < b.stats[i] ? "#7be0ff" : "rgba(255,255,255,.18)"; g.fillRect(34 + i * 100 + d * 14, H - 84, 11, 5); } }
+    g.globalAlpha = al; g.fillStyle = "rgba(7,10,16,.78)"; rr(18, H - 146, 306, 112, 10); g.fill();
+    g.strokeStyle = "rgba(229,255,84,.18)"; g.lineWidth = 1; g.stroke();
+    spaced(true); txt("GARAGE  /  SELECTED RIDE", 30, H - 126, 9, "rgba(223,231,239,.55)", "left", SANS); spaced(false);
+    const ttl = b.art.name + (b.art.gas ? "  ·  GAS" : "  ·  ELECTRIC"); g.font = `17px ${FONT}`;
+    txt(ttl, 30, H - 104, Math.min(17, 17 * 278 / g.measureText(ttl).width), "#f4f5ef", "left");
+    txt(HELM_NAMES[helmIdx] + "  ·  " + OUTFITS[outIdx].name, 30, H - 85, 10, "rgba(223,231,239,.6)", "left", SANS);
+    const lab = ["POWER", "BALANCE", "SPEED"]; for (let i = 0; i < 3; i++) { txt(lab[i], 30 + i * 90, H - 67, 8, "rgba(223,231,239,.5)", "left", SANS); for (let d = 0; d < 5; d++) { g.fillStyle = d < b.stats[i] ? "#e5ff54" : "rgba(255,255,255,.15)"; g.fillRect(30 + i * 90 + d * 12, H - 61, 9, 4); } }
     let nx = null; const cand = (thr, nm) => { if (!DEV && thr > lifetime && (!nx || thr < nx[0])) nx = [thr, nm]; };
     BIKES.forEach(k => cand(k.unlock, k.art.name)); HELMETS.forEach((h, i) => cand(HELM_UNLOCK[i], HELM_NAMES[i])); OUTFITS.forEach(o => cand(o.unlock, o.name + " outfit"));
-    txt(nx ? "NEXT UNLOCK: " + nx[1] + " at " + nx[0].toLocaleString() + " total  (" + (nx[0] - lifetime).toLocaleString() + " to go)" : "EVERYTHING UNLOCKED", 34, H - 62, 11, "#ffd23f", "left", SANS);
+    txt(nx ? "NEXT UP: " + nx[1] + "  ·  " + (nx[0] - lifetime).toLocaleString() + " XP TO GO" : "EVERYTHING UNLOCKED", 30, H - 44, 9, "#e5ff54", "left", SANS);
     g.globalAlpha = 1;
   }
   if (state === "ready") {
     const pulse = 0.75 + 0.25 * Math.sin(T * 4);
-    redlineBadge(W / 2, 84, 38, true);                                              // the game's name
-    txt(touch ? "HOLD THROTTLE TO RIDE" : "HOLD  D  TO RIDE", W / 2, 178, 22, "#ffd23f", "center", FONT, pulse);
-    txt("hold A + D to build speed  ·  release A to pop the wheelie  ·  D raises the front, A lowers it", W / 2, 198, 15, "rgba(255,255,255,.7)", "center", SANS);
+    redlineBadge(W / 2, 90, 31, true);
+    txt(touch ? "READY WHEN YOU ARE" : "HOLD  D  TO RIDE", W / 2, 183, 20, "#e5ff54", "center", FONT, pulse);
+    txt(touch ? "THROTTLE TO DROP IN" : "A + D BUILD SPEED  /  RELEASE A TO POP", W / 2, 203, 11, "rgba(223,231,239,.72)", "center", SANS);
     // leaderboard for this device
-    const bx = W - 296, by = 200, rows = Math.min(5, board.length);
-    g.fillStyle = "rgba(10,8,26,.55)"; rr(bx, by, 272, 34 + Math.max(1, rows) * 20, 10); g.fill();
-    g.strokeStyle = "rgba(255,255,255,.16)"; g.lineWidth = 1; g.stroke();
-    spaced(true); txt("LEADERBOARD", bx + 14, by + 20, 10, "rgba(255,255,255,.55)", "left", SANS); spaced(false);
+    const bx = W - 270, by = 224, rows = Math.min(4, board.length);
+    g.fillStyle = "rgba(7,10,16,.76)"; rr(bx, by, 252, 34 + Math.max(1, rows) * 20, 10); g.fill();
+    g.strokeStyle = "rgba(255,255,255,.12)"; g.lineWidth = 1; g.stroke();
+    spaced(true); txt("LOCAL BESTS", bx + 14, by + 20, 9, "rgba(223,231,239,.6)", "left", SANS); spaced(false);
     txt("RIDER #" + DEVICE, bx + 258, by + 20, 10, "#7be0ff", "right", SANS);
     if (!rows) txt("no runs yet — set one", bx + 14, by + 42, 12, "rgba(255,255,255,.5)", "left", SANS);
     for (let i = 0; i < rows; i++) {

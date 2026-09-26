@@ -24,9 +24,16 @@
   const users = overlay.querySelector('#ownerUsers');
   const systems = overlay.querySelector('#ownerSystems');
   const button = document.getElementById('ownerPanelButton');
-  const close = () => { overlay.hidden = true; button?.focus(); };
+  const close = () => {
+    if (window.RedlineUI) window.RedlineUI.conceal(overlay, () => button?.focus());
+    else { overlay.hidden = true; button?.focus(); }
+  };
   document.getElementById('ownerClose').addEventListener('click', close);
-  button?.addEventListener('click', () => { overlay.hidden = false; loadUsers(); });
+  button?.addEventListener('click', () => {
+    if (window.RedlineUI) window.RedlineUI.reveal(overlay);
+    else overlay.hidden = false;
+    loadUsers();
+  });
   overlay.addEventListener('click', event => { if (event.target === overlay) close(); });
   document.addEventListener('keydown', event => { if (!overlay.hidden && event.key === 'Escape') close(); });
 

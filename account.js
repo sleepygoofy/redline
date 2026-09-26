@@ -31,6 +31,7 @@
   menu.classList.add('account-required');
   menu.innerHTML = '<summary id="accountSummary">ACCOUNT</summary><div id="accountPanel" role="dialog" aria-modal="true" aria-labelledby="accountHeading"><h2 id="accountHeading">SIGN IN OR CREATE AN ACCOUNT</h2><form id="authForm"><label for="accountUsername">Username</label><input id="accountUsername" name="username" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required><label for="accountPassword">Password (12–128 characters)</label><input id="accountPassword" name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" required><button type="submit" value="login">LOG IN</button><button type="submit" value="signup">SIGN UP</button><label class="terms"><input id="acceptTerms" type="checkbox"><span>I agree to the <a href="/terms.html">Terms</a> and have read the <a href="/privacy.html">Privacy Notice</a>.</span></label></form><p id="accountMessage" role="status" aria-live="polite">Sign in to continue. No email required.</p><button id="ownerPanelButton" type="button" hidden>OVERSEER PANEL</button><button id="logoutButton" type="button" hidden>LOG OUT</button></div>';
   document.body.appendChild(menu);
+  window.RedlineUI?.intro(menu.querySelector('#accountPanel'));
   menu.addEventListener('keydown', event => event.stopPropagation());
   menu.addEventListener('keyup', event => event.stopPropagation());
   const footer = document.querySelector('footer');
@@ -57,7 +58,9 @@
   }, true);
   function setUser(user) {
     authenticated = Boolean(user);
-    backdrop.hidden = authenticated;
+    if (authenticated) window.RedlineUI?.conceal(backdrop);
+    else window.RedlineUI?.reveal(backdrop);
+    if (!window.RedlineUI) backdrop.hidden = authenticated;
     menu.classList.toggle('account-required', !authenticated);
     menu.open = !authenticated;
     ownerButton.hidden = user?.role !== 'overseer';

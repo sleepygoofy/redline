@@ -2,12 +2,17 @@
   "name": "redline-lat",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "db:init": "node scripts/init-db.mjs",
     "local": "npx --yes vercel dev"
   },
   "dependencies": {
-    "@libsql/client": "^0.15.15"
+    "@libsql/client": "^0.15.15",
+    "gsap": "^3.15.0",
+    "howler": "^2.2.4",
+    "phaser": "^4.2.1"
   }
 }

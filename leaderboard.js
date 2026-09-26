@@ -33,6 +33,11 @@
         }
         list.append(row);
       }
+      if (window.gsap && list.children.length) {
+        window.gsap.fromTo(list.children, { autoAlpha: 0, y: 8 }, {
+          autoAlpha: 1, y: 0, duration: 0.24, stagger: 0.045, ease: 'power2.out',
+        });
+      }
       status.textContent = data.entries.length ? 'Each rider’s best run. Updated after runs.' : 'No posted scores yet. Be the first to ride.';
     } catch (error) { status.textContent = error.message; }
   }
