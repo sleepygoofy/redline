@@ -3546,6 +3546,7 @@ addEventListener("pageshow", forceHomeOnLoad);
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   navigator.serviceWorker.getRegistrations().then(rs => {
     const old = rs.length > 0;
+    
     return Promise.all(rs.map(r => r.unregister())).then(() => {
       if (old && !sessionStorage.getItem("wn_sw_refresh")) {
         sessionStorage.setItem("wn_sw_refresh", "1");
