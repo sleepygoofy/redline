@@ -12,8 +12,10 @@ Accounts use username and password only. No email address is requested. Password
    $env:SESSION_SECRET = node -p "require('node:crypto').randomBytes(32).toString('hex')"
    npm run db:init
 
-3. Copy .env.example to .env.local and put the same values in it. Vercel's local development server reads .env.local. Keep that file private; it is ignored by Git.
+3. Add those three values to .env.local for the local Vercel server. If Vercel link has already created .env.local, edit that file instead of overwriting it. Preserve its VERCEL_OIDC_TOKEN entry. Keep .env.local private; it is ignored by Git.
 4. Start the site with npm run local. This runs Vercel locally so the static game and /api/auth function are served together.
+
+On Windows, the libsql native module may require the Microsoft Visual C++ Redistributable 2015–2022 (x64). If npm run db:init fails with ERR_DLOPEN_FAILED or a missing DLL, install that runtime and retry.
 
 The db:init command initializes SQLite from db/schema.sql. Run it from the repository root. file:./redline.db is for local development only; that generated database is ignored by Git and is not persistent production storage.
 
