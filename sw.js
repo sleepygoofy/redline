@@ -1,7 +1,7 @@
 /* redline.lat offline cache.
    Serves the cached copy instantly, then refreshes it in the background, so the game opens offline
    and picks up a new build on the next launch. Bump VERSION to drop old caches. */
-const VERSION = "wn-v3";
+const VERSION = "wn-v4";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {

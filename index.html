@@ -3047,6 +3047,7 @@ cv.addEventListener("pointerdown", e => {
 cv.addEventListener("pointermove", e => { if (ptrs.has(e.pointerId)) { const id = hit(e); if (!CHIP_IDS.includes(id)) ptrs.set(e.pointerId, id); } });
 const rel = e => ptrs.delete(e.pointerId); cv.addEventListener("pointerup", e => { rel(e); const id = hit(e); if (GESTURE_CHIPS.includes(id)) press(id); }); cv.addEventListener("pointercancel", rel);
 addEventListener("keydown", e => {
+  if (e.target instanceof HTMLElement && (e.target.isContentEditable || e.target.closest("input, textarea, select"))) return;
   const a = KEYMAP[e.code];
   if (a || ["Space", "Enter", "KeyF", "KeyG", "KeyC", "KeyH", "KeyM", "KeyB", "KeyX", "KeyK", "KeyU"].includes(e.code)) e.preventDefault();
   if (e.repeat) return;
