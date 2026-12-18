@@ -15,4 +15,4 @@ services:
         value: "22"
       # Sites allowed to embed the proxy and use its WebSocket relay (space separated).
       - key: ALLOWED_ORIGINS
-        value: https://redline.lat https://www.redline.lat https://redline-lat.vercel.app
+        value: https://redline.lat https://www.redline.lat https://redline-lat.vercel.app http://localhost:5173
