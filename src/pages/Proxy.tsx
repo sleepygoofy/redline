@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowClockwiseIcon, FloppyDiskIcon, PencilSimpleIcon, PlugIcon, PlugsConnectedIcon, TrashIcon, WarningIcon, CheckCircleIcon, InfoIcon, LinkIcon, ShieldCheckIcon, ListIcon, QuestionIcon } from '@phosphor-icons/react'
-import { useProxy, type ProxyConfig, type ProxyKind } from '../store/proxy'
+import { isBuiltIn, useProxy, type ProxyConfig, type ProxyKind } from '../store/proxy'
 import { buildProxiedUrl, healthUrlFor, validateConfig } from '../lib/proxy'
 import { timeAgo } from '../lib/util'
 import { Riff } from '../components/art/Riff'
@@ -201,7 +201,7 @@ export default function Proxy() {
             <Link to="/browser" className="link font-bold">
               Browser
             </Link>{' '}
-            through a web proxy that you run or are allowed to use, like a home server or your organization’s gateway. REDLINE tests the connection for real and never pretends it’s working.
+            through the built-in REDLINE Proxy (it’s on by default), or through another web proxy you run or are allowed to use. REDLINE tests the connection on every visit and never pretends it’s working.
           </p>
           <div className="border border-line bg-alt p-2.5">
             <StatusLamp />
@@ -256,12 +256,18 @@ export default function Proxy() {
                           <PlugsConnectedIcon weight="bold" /> Connect
                         </button>
                       )}
-                      <button className="btn-arcade btn-cream btn-sm" aria-label={`Edit ${c.name}`} onClick={() => setEditing(c)}>
-                        <PencilSimpleIcon weight="bold" />
-                      </button>
-                      <button className="btn-arcade btn-red btn-sm" aria-label={`Delete ${c.name}`} onClick={() => removeConfig(c.id)}>
-                        <TrashIcon weight="bold" />
-                      </button>
+                      {isBuiltIn(c.id) ? (
+                        <span className="badge self-center bg-blue text-white">Built in</span>
+                      ) : (
+                        <>
+                          <button className="btn-arcade btn-cream btn-sm" aria-label={`Edit ${c.name}`} onClick={() => setEditing(c)}>
+                            <PencilSimpleIcon weight="bold" />
+                          </button>
+                          <button className="btn-arcade btn-red btn-sm" aria-label={`Delete ${c.name}`} onClick={() => removeConfig(c.id)}>
+                            <TrashIcon weight="bold" />
+                          </button>
+                        </>
+                      )}
                     </div>
                   </li>
                 )

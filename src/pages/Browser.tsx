@@ -380,13 +380,15 @@ export default function Browser() {
   useEffect(() => {
     const q = params.get('q')
     if (!q || handledQ.current === params.toString()) return
+    // After a page load the saved proxy is re-checked; wait for that so the search goes the right way.
+    if (proxyStatus === 'checking') return
     handledQ.current = params.toString()
     go(q)
     const next = new URLSearchParams(params)
     next.delete('q')
     setParams(next, { replace: true })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params])
+  }, [params, proxyStatus])
 
   const step = (d: -1 | 1) => {
     sfx.tab()

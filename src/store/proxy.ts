@@ -33,13 +33,25 @@ interface ProxyState {
   disconnect: () => void
 }
 
+/** Built-in proxy every visitor gets: REDLINE's own Scramjet server (proxy/ folder, hosted on Render). */
+export const DEFAULT_PROXY: ProxyConfig = {
+  id: 'redline',
+  name: 'REDLINE Proxy',
+  kind: 'scramjet',
+  endpoint: 'https://redline-proxy.onrender.com',
+  healthUrl: '',
+  notes: 'Built in. REDLINE’s own Scramjet server.',
+}
+export const isBuiltIn = (id: string) => id === DEFAULT_PROXY.id
+
 export const useProxy = create<ProxyState>()(
   persist(
     (set, get) => ({
-      configs: [],
-      activeId: null,
-      wantConnected: false,
-      status: 'disconnected',
+      configs: [DEFAULT_PROXY],
+      activeId: DEFAULT_PROXY.id,
+      wantConnected: true,
+      // App.tsx checks the built-in proxy on load; until it answers, nothing may go direct.
+      status: 'checking',
       last: null,
       saveConfig: (c) => {
         const id = c.id ?? uid()
@@ -51,13 +63,17 @@ export const useProxy = create<ProxyState>()(
         return id
       },
       removeConfig: (id) =>
+        !isBuiltIn(id) &&
         set((s) => ({
           configs: s.configs.filter((x) => x.id !== id),
           ...(s.activeId === id ? { activeId: null, status: 'disconnected' as const, wantConnected: false, last: null } : {}),
         })),
       connect: async (id) => {
         const cfg = get().configs.find((x) => x.id === id)
-        if (!cfg) return
+        if (!cfg) {
+          set({ status: 'disconnected', wantConnected: false, last: null })
+          return
+        }
         set({ activeId: id, status: 'checking', wantConnected: true })
         const result = await checkEndpoint(cfg)
         if (get().activeId !== id) return
@@ -71,9 +87,24 @@ export const useProxy = create<ProxyState>()(
     }),
     {
       name: 'redline.proxy',
-      version: 1,
+      version: 2,
       // Connection status is never persisted: it must be re-verified after every reload.
-      partialize: (s) => ({ configs: s.configs, activeId: s.activeId, wantConnected: s.wantConnected }),
+      // The built-in proxy isn't stored either, so changes to it reach everyone.
+      partialize: (s) => ({ configs: s.configs.filter((c) => !isBuiltIn(c.id)), activeId: s.activeId, wantConnected: s.wantConnected }),
+      // v1 visitors had no built-in proxy: switch it on for them unless they were using their own.
+      migrate: (persisted, version) => {
+        const p = (persisted ?? {}) as Partial<Pick<ProxyState, 'configs' | 'activeId' | 'wantConnected'>>
+        const saved = { configs: p.configs ?? [], activeId: p.activeId ?? null, wantConnected: p.wantConnected ?? false }
+        if (version < 2 && !(saved.activeId && saved.wantConnected)) return { ...saved, activeId: DEFAULT_PROXY.id, wantConnected: true }
+        return saved
+      },
+      // A saved connection starts as "checking" (App.tsx runs the check), so nothing treats it as
+      // disconnected and goes direct before the check has had a chance to finish.
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<ProxyState>
+        const merged = { ...current, ...p, configs: [DEFAULT_PROXY, ...(p.configs ?? []).filter((c) => !isBuiltIn(c.id))] }
+        return { ...merged, status: merged.wantConnected && merged.activeId ? 'checking' : 'disconnected' }
+      },
     },
   ),
 )
