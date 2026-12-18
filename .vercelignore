@@ -1,0 +1,3 @@
+# The proxy server runs on its own host (see render.yaml), not on Vercel.
+proxy/
+render.yaml

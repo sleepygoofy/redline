@@ -3,7 +3,8 @@ import { persist } from 'zustand/middleware'
 import { uid } from '../lib/util'
 import { checkEndpoint, type HealthResult } from '../lib/proxy'
 
-export type ProxyKind = 'template' | 'prefix'
+/** scramjet: a REDLINE Scramjet server (the proxy/ folder of the REDLINE repo); endpoint is its base URL. */
+export type ProxyKind = 'template' | 'prefix' | 'scramjet'
 
 export interface ProxyConfig {
   id: string

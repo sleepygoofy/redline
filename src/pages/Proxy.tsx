@@ -10,11 +10,12 @@ import { EmptyState } from '../components/ui/States'
 import { sfx } from '../lib/sound'
 
 const KINDS: Array<{ id: ProxyKind; name: string; blurb: string; example: string }> = [
+  { id: 'scramjet', name: 'Scramjet server', blurb: 'Your own copy of the REDLINE proxy server (the proxy/ folder of the REDLINE repo, built on Scramjet). Enter just its address.', example: 'https://redline-proxy.onrender.com' },
   { id: 'template', name: 'URL template', blurb: 'The destination goes into a placeholder: {url} as-is or {encoded} URL-encoded. Fits most self-hosted web proxies and gateways.', example: 'https://proxy.example.com/browse?url={encoded}' },
   { id: 'prefix', name: 'Path prefix', blurb: 'The destination is stuck onto the end of the endpoint. Fits proxies that take the target in the path.', example: 'https://proxy.example.com/fetch/' },
 ]
 
-const EMPTY: Omit<ProxyConfig, 'id'> = { name: '', kind: 'template', endpoint: '', healthUrl: '', notes: '' }
+const EMPTY: Omit<ProxyConfig, 'id'> = { name: '', kind: 'scramjet', endpoint: '', healthUrl: '', notes: '' }
 
 const TROUBLE = [
   ['It says “Could not reach the server”', 'Check the address for typos, make sure the proxy is running, and try opening its health-check URL directly in a new tab. If that fails too, the server is down or your network is blocking it.'],
@@ -23,9 +24,10 @@ const TROUBLE = [
   ['Pages open but look broken', 'Your proxy may not rewrite links, scripts or cookies for the sites you visit. That depends on the proxy software, not REDLINE. Check its docs, or try the other endpoint style.'],
   ['It worked yesterday but not today', 'Connection status is re-checked every time you load REDLINE, so a red light means it failed just now. Press Re-test once the server is back.'],
   [
-    'Can I use Scramjet?',
-    'Yes, if you run your own Scramjet deployment. Scramjet isn’t a plain URL proxy: it works through a service worker that must live on its own site, plus a Wisp (WebSocket) server that carries the traffic. So it can’t run inside REDLINE, which is plain static hosting, but REDLINE can point at your deployment. Host it over HTTPS (service workers only work on HTTPS), then add it here as a Path prefix using its route, for example https://your-scramjet-host/scramjet/. Open your deployment’s home page once first so its service worker installs. Chrome keeps service workers for embedded sites separate, so if pages come up blank inside the REDLINE viewer, use “Open in a new tab”.',
+    'How do I set up the Scramjet server?',
+    'The REDLINE repo has a proxy/ folder: a Node server built on Mercury Workshop’s Scramjet. It needs a host that runs Node with WebSockets (Render, Railway, Fly.io, a VPS); REDLINE’s own hosting can’t run it. On Render, choose New → Blueprint and pick the REDLINE repo: render.yaml sets everything up. Then add it here as a “Scramjet server” with its https:// address. Set ALLOWED_ORIGINS on the server to the sites allowed to use it (REDLINE’s address is already included).',
   ],
+  ['Scramjet says the relay didn’t connect', 'Scramjet carries traffic over a WebSocket. Some networks block WebSockets, and the server also refuses sites that aren’t in its ALLOWED_ORIGINS setting. Add this site’s address there and redeploy.'],
   ['Will every website work through my proxy?', 'No. Sites with heavy logins, CAPTCHAs, video DRM or strict bot checks often break behind any web proxy. REDLINE shows you whatever your proxy returns and never claims a page loaded when it didn’t.'],
   ['Can REDLINE change my device’s proxy settings?', 'No. Web pages aren’t allowed to change browser or system network settings. REDLINE only routes links you open from its Browser page through the web proxy you configure here.'],
 ]

@@ -230,11 +230,26 @@ function WikiReader({ title, onWiki, onOpen }: { title: string; onWiki: (title: 
 function SiteFrame({ url, proxied, reloadKey, onNewTab }: { url: string; proxied: boolean; reloadKey: number; onNewTab: (url: string) => void }) {
   const proxy = useVerifiedProxy()
   const [state, setState] = useState<'loading' | 'slow' | 'ready'>('loading')
+  const [proxyError, setProxyError] = useState('')
   useEffect(() => {
     setState('loading')
+    setProxyError('')
     const t = setTimeout(() => setState((s) => (s === 'loading' ? 'slow' : s)), 10000)
     return () => clearTimeout(t)
   }, [url, reloadKey])
+
+  // The Scramjet server's /redline/go page reports what really happened (proxy/public/redline/go.js).
+  useEffect(() => {
+    if (!proxied || proxy?.kind !== 'scramjet') return
+    const origin = new URL(proxy.endpoint).origin
+    const onMsg = (e: MessageEvent) => {
+      if (e.origin !== origin || e.data?.source !== 'redline-proxy') return
+      if (e.data.state === 'error') setProxyError(String(e.data.message || 'The proxy reported an error.'))
+      else setProxyError('')
+    }
+    window.addEventListener('message', onMsg)
+    return () => window.removeEventListener('message', onMsg)
+  }, [proxied, proxy])
 
   if (!proxied && blocksFraming(url)) {
     return (
@@ -290,9 +305,9 @@ function SiteFrame({ url, proxied, reloadKey, onNewTab }: { url: string; proxied
           </div>
         )}
       </div>
-      <p className="flex flex-wrap items-center gap-1.5 border-t border-line bg-alt px-2 py-1 text-[0.8rem] text-muted">
+      <p className={`flex flex-wrap items-center gap-1.5 border-t border-line px-2 py-1 text-[0.8rem] ${proxyError ? 'bg-red/10 font-bold text-red' : 'bg-alt text-muted'}`}>
         <InfoIcon weight="fill" />
-        {proxied ? `Loaded through your proxy “${proxy?.name}”. Some sites still won’t work through a proxy.` : 'Blank page or “refused to connect”? That site blocks being shown inside other websites.'}
+        {proxyError ? `Proxy error: ${proxyError}` : proxied ? `Loaded through your proxy “${proxy?.name}”. Some sites still won’t work through a proxy.` : 'Blank page or “refused to connect”? That site blocks being shown inside other websites.'}
         <button className="link font-bold underline" onClick={() => onNewTab(url)}>
           Open in a new tab
         </button>
@@ -360,10 +375,12 @@ export default function Browser() {
     else openUrl(url)
   }
 
-  // ?q= from the header search box
+  // ?q= from the header search box (the ref stops a double run in React's dev mode)
+  const handledQ = useRef<string | null>(null)
   useEffect(() => {
     const q = params.get('q')
-    if (!q) return
+    if (!q || handledQ.current === params.toString()) return
+    handledQ.current = params.toString()
     go(q)
     const next = new URLSearchParams(params)
     next.delete('q')
