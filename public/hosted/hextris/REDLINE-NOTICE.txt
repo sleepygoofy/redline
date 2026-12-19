@@ -10,3 +10,4 @@ Changes made by REDLINE:
 - left out development files (git metadata, tests, READMEs, editor files)
 - removed an unused font file (Lovelo)
 - removed a loader for a remote script from hextris.io (not part of the game)
+- removed a Google Fonts link (the game already bundles the Exo 2 font)
