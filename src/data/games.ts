@@ -38,8 +38,11 @@ export interface OriginalGame extends BaseGame {
 export interface EmbedGame extends BaseGame {
   kind: 'embed'
   provider: 'GameDistribution' | 'Self-hosted'
-  /** For self-hosted games: who made it and under which license. */
-  credit?: { author: string; license: string; source: string }
+  /**
+   * For self-hosted games: who made it, under which license, where the source lives, and the license file
+   * shipped next to the game (with REDLINE-NOTICE.txt listing every change REDLINE made).
+   */
+  credit?: { author: string; license: string; source: string; licenseFile?: string; notes?: string }
   embed: string
   thumb: string
   /** Width / height of the game's canvas. */
@@ -308,7 +311,18 @@ const EMBEDS: EmbedGame[] = [
  * make sure its license allows redistribution, and add an entry here. They run in a locked-down sandbox
  * (scripts only, no access to REDLINE's storage, cookies or page).
  */
-const hosted = (id: string, title: string, category: GameCategory, hype: number, tagline: string, description: string, controls: string[], credit: EmbedGame['credit'], ratio = 4 / 5): EmbedGame => ({
+const hosted = (
+  id: string,
+  title: string,
+  category: GameCategory,
+  hype: number,
+  tagline: string,
+  description: string,
+  controls: string[],
+  credit: NonNullable<EmbedGame['credit']>,
+  ratio = 4 / 5,
+  extra: { thumb?: string; added?: string } = {},
+): EmbedGame => ({
   kind: 'embed',
   provider: 'Self-hosted',
   id,
@@ -319,18 +333,107 @@ const hosted = (id: string, title: string, category: GameCategory, hype: number,
   description,
   controls,
   ratio,
-  added: '2026-12-17',
+  added: extra.added ?? '2026-12-18',
   embed: `/hosted/${id}/index.html`,
-  thumb: `/hosted/${id}/thumb.svg`,
-  credit,
+  thumb: `/hosted/${id}/${extra.thumb ?? 'thumb.webp'}`,
+  credit: { licenseFile: `/hosted/${id}/LICENSE.txt`, ...credit },
 })
 
+/*
+ * Open-source games, checked Dec 18 2026: each license allows redistribution, every bundled font/sound/art
+ * file is covered (or was replaced), ads and analytics were stripped, and each one was played in the
+ * sandboxed player before it was listed. Thumbnails are real gameplay screenshots.
+ */
 const HOSTED: EmbedGame[] = [
   hosted('2048', '2048', 'Brain', 83, 'Join the numbers, reach 2048.', 'The original 2048 by Gabriele Cirulli, served straight from REDLINE. Slide the tiles; matching numbers merge. Can you build the 2048 tile?', ['Arrow keys to slide the tiles', 'Swipe on touch screens'], {
     author: 'Gabriele Cirulli',
     license: 'MIT',
     source: 'https://github.com/gabrielecirulli/2048',
-  }, 3 / 4),
+  }, 3 / 4, { thumb: 'thumb.svg', added: '2026-12-17' }),
+  hosted('hextris', 'Hextris', 'Puzzle', 88, 'Spin the hexagon. Match three.', 'Blocks rain in from every side of a spinning hexagon. Rotate it so falling blocks land on matching colors; three or more in a row clear. Don’t let the stacks reach the edge.', ['Left / Right arrows (or A / D) to rotate', 'Click or tap the sides on touch screens', 'P or Space to pause'], {
+    author: 'Logan Engstrom, Garrett Finucane, Noah Moroze and Michael Yang',
+    license: 'GPL-3.0',
+    source: 'https://github.com/hextris/hextris',
+  }, 4 / 3),
+  hosted('a-dark-room', 'A Dark Room', 'Adventure', 90, 'The fire is dead. The room is freezing.', 'A minimalist text adventure that keeps growing. Light the fire, gather wood, build a village, then head out into the world to find out what really happened. Your progress saves on this computer.', ['Click the buttons to act', 'Switch between places with the tabs at the top'], {
+    author: 'Doublespeak Games',
+    license: 'MPL-2.0',
+    source: 'https://github.com/doublespeakgames/adarkroom',
+  }, 3 / 2),
+  hosted('astray', 'Astray', 'Skill', 74, 'Roll the ball out of the 3D maze.', 'A ball rolls through a dark, torch-lit 3D maze. Find the exit, and each new level makes the maze bigger.', ['Arrow keys to roll the ball', 'Hold I for instructions'], {
+    author: 'Rye Terrell (wwwtyro)',
+    license: 'Public domain (Unlicense)',
+    source: 'https://github.com/wwwtyro/Astray',
+    notes: 'Uses Three.js (MIT) and Box2DWeb (zlib).',
+  }, 3 / 2),
+  hosted('tower-blocks', 'Tower Blocks', 'Skill', 82, 'Drop it perfectly. Build it tall.', 'A crane swings each new floor over your tower. Drop it at the right moment to stack it; perfect drops score bonus points, and three misses end the game. The title screen is in Chinese, but the game needs no reading.', ['Click or tap to drop the block'], {
+    author: 'BMQB, Inc.',
+    license: 'MIT',
+    source: 'https://github.com/iamkun/tower_game',
+  }, 9 / 14),
+  hosted('space-huggers', 'Space Huggers', 'Action', 89, 'Blow up the alien bases. Almost everything breaks.', 'A run-and-gun roguelike in fully destructible worlds. Blast, burn and roll through randomly built planets and wipe out every enemy to clear the level. Made for the js13k contest by Frank Force.', ['WASD or arrows to move, jump and climb', 'Z or left click to shoot', 'X to roll, C to throw a grenade', 'Gamepads work too, up to 4 players'], {
+    author: 'Frank Force',
+    license: 'GPL-3.0',
+    source: 'https://github.com/KilledByAPixel/SpaceHuggers',
+  }, 16 / 10),
+  hosted('radius-raid', 'Radius Raid', 'Action', 86, 'Thirteen enemy types. One tiny ship.', 'A space shoot ’em up in 13 KB: blast waves of enemies with the mouse, grab power-ups and climb the levels. Your best scores save on this computer.', ['WASD or arrows to move', 'Mouse to aim and fire', 'F for autofire, P to pause, M to mute'], {
+    author: 'Jack Rugile',
+    license: 'MIT',
+    source: 'https://github.com/jackrugile/radius-raid-js13k',
+    notes: 'Sound effects made with JSFXR.',
+  }, 4 / 3),
+  hosted('spacepi', 'SpacePi', 'Arcade', 70, 'Guard the core. Mind your aim.', 'A mouse-accuracy game about defending a core in the middle of the screen. Clear levels, earn money and buy upgrades between rounds.', ['Mouse to aim and act', 'Follow the overview screen for each level'], {
+    author: 'Jack Rugile',
+    license: 'MIT',
+    source: 'https://github.com/jackrugile/spacepi-js13k',
+  }, 3 / 2),
+  hosted('elematter', 'Elematter', 'Brain', 72, 'Elemental tower defense.', 'Build and upgrade elemental towers along a winding maze to stop waves of enemies before they get through. Plan your fragments carefully.', ['Click an empty tile to build a tower', 'Click a tower to upgrade it', 'Press Play to send the next wave'], {
+    author: 'Jack Rugile',
+    license: 'MIT',
+    source: 'https://github.com/jackrugile/elematter-js13k',
+  }, 3 / 2),
+  hosted('particle-clicker', 'Particle Clicker', 'Brain', 76, 'Run your own particle physics lab.', 'Click the detector to collect data, hire students and researchers, fund research and make Nobel-worthy discoveries. Made at the CERN Webfest. Progress saves on this computer.', ['Click the detector to collect data', 'Spend data and funding on research, staff and upgrades'], {
+    author: 'Igor Babuschkin, Kevin Dungs, Tadej Novak and Gabor Biro',
+    license: 'MIT',
+    source: 'https://github.com/particle-clicker/particle-clicker',
+  }, 3 / 2),
+  hosted('trimps', 'Trimps', 'Brain', 80, 'Breed an army of tiny creatures.', 'A deep idle strategy game. Gather food, wood and metal, house and breed Trimps, then send them to fight through endless zones and maps. Progress saves on this computer; the game’s optional online save is not used here.', ['Click to gather and build', 'Read the message log for hints as new features unlock'], {
+    author: 'Greensatellite',
+    license: 'GPL-2.0',
+    source: 'https://github.com/Trimps/Trimps.github.io',
+  }, 3 / 2),
+  hosted('black-hole-square', 'Black Hole Square', 'Puzzle', 73, 'Tap a square. Watch what happens.', 'A tidy space puzzle: clean up all the squares in the universe. Each tap sets off a chain reaction, so plan the order.', ['Click or tap squares', 'Swipe or drag right to reset or go back, left to skip a puzzle', 'Arrow keys work too'], {
+    author: 'Quinten Clause',
+    license: 'MIT',
+    source: 'https://github.com/Quinten/black-hole-square',
+  }, 4 / 3),
+  hosted('island-not-found', 'Island Not Found', 'Adventure', 84, 'You woke up in a cell on a strange island.', 'A first-person 3D puzzle adventure that fits in 13 KB. Escape the cell, explore the island and work out how to leave. Needs a keyboard and mouse and a reasonably modern graphics card.', ['WASD or arrows to move, Shift to run', 'Mouse to look around (click the game to capture the mouse)', 'E or Space to interact, F for the flashlight', 'Esc or M for the menu'], {
+    author: 'Ben Clark and Salvatore Previti',
+    license: 'MIT',
+    source: 'https://github.com/SalvatorePreviti/js13k-2020',
+  }, 16 / 10),
+  hosted('bullet-hell', 'Bullet Hell', 'Arcade', 75, 'Dodge the storm. Fire back.', 'A vertical shooter packed with bullet patterns, power-ups and bosses. Slow down for precise dodging, and save your bombs for emergencies.', ['Arrow keys or WASD to move', 'Z or B to fire, X or N to slow down', 'C or M to drop a bomb, P to pause', 'G toggles low graphics for slower computers'], {
+    author: 'Amelia Clarke',
+    license: 'MIT',
+    source: 'https://github.com/selenebun/bullethell',
+    notes: 'Uses p5.js (LGPL-2.1) and the Source Code Pro font (SIL OFL).',
+  }, 3 / 2),
+  hosted('wordpluck', 'Word Pluck', 'Skill', 71, 'When it rains, start typing.', 'Words fall from the sky; type them before they hit the ground. A relaxed typing game that gets faster as you level up.', ['Type the falling words', 'Space to pause'], {
+    author: 'Kailash Nadh',
+    license: 'MIT',
+    source: 'https://github.com/knadh/wordpluck',
+  }, 3 / 2),
+  hosted('idle-rpg', 'Yet Another Idle RPG', 'Adventure', 78, 'Train, fight, trade and level up.', 'A text-based idle RPG: train your skills, take on fights in the wilds, talk to villagers, craft and trade. Progress saves on this computer; use the game’s Export button for a backup.', ['Click locations, actions and fights', 'Use the tabs to manage your inventory, equipment and skills'], {
+    author: 'Miktaew',
+    license: 'MIT',
+    source: 'https://github.com/miktaew/yet-another-idle-rpg',
+  }, 3 / 2),
+  hosted('elemental-one', 'Elemental One', 'Adventure', 72, 'Collect the elements. Reach the exit.', 'A cheerful little platformer made for Ludum Dare: jump across grassy hills, pick up elemental powers and find each level’s exit.', ['Arrow keys to move and jump', 'Enter to start'], {
+    author: 'Zaven Muradyan (voithos)',
+    license: 'MIT',
+    source: 'https://github.com/voithos/elemental-one',
+    notes: 'Art by Kenney (CC0); sounds by rezoner, kurt and qubodup (CC-BY 3.0), remaxim (CC0) and p0ss (CC-BY-SA 3.0); font Silkscreen (SIL OFL). Full list in ATTRIBUTION.md.',
+  }, 16 / 10),
 ]
 
 export const GAMES: GameInfo[] = [...EMBEDS, ...HOSTED, ...ORIGINALS]
@@ -350,7 +453,7 @@ export function byPopularity(plays: Record<string, number>, list: GameInfo[] = G
 export function searchGames(q: string, list: GameInfo[] = GAMES): GameInfo[] {
   const t = q.trim().toLowerCase()
   if (!t) return list
-  return list.filter((g) => `${g.title} ${g.tagline} ${g.category} ${g.description}`.toLowerCase().includes(t))
+  return list.filter((g) => `${g.title} ${g.tagline} ${g.category} ${g.description} ${g.kind === 'embed' ? (g.credit?.author ?? '') : ''}`.toLowerCase().includes(t))
 }
 
 /** Looks up a curated game, or one remembered from the live catalog. */

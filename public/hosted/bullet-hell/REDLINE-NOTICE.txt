@@ -1,0 +1,8 @@
+This game is redistributed by REDLINE under its original license (LICENSE.txt in this folder).
+
+Source: https://github.com/selenebun/bullethell
+Commit: 75173f8c37868ac7f30b886da6d28560e8e4418b
+
+Changes made by REDLINE:
+- added REDLINE’s save bridge (/hosted/_shared/save-bridge.js) so progress saves inside the sandbox
+- left out development files (git metadata, tests, READMEs, editor files)

@@ -38,7 +38,7 @@ export function Footer() {
       <div className="space-y-1.5 px-3 py-3 text-muted">
         <PlayCounter />
         <p className="mx-auto max-w-2xl text-[0.78rem] leading-snug">
-          REDLINE Originals are made here. Featured games are embedded from GameDistribution, which licenses them to other sites; all game names and artwork belong to their creators. Movies stream from the Internet Archive’s public-domain and openly licensed collections. Videos play through YouTube’s official embed.
+          REDLINE Originals are made here. Featured games are embedded from GameDistribution, which licenses them to other sites. Open-source games are hosted here under their own licenses, credited on each game’s page. All game names and artwork belong to their creators. Movies stream from the Internet Archive’s public-domain and openly licensed collections. Videos play through YouTube’s official embed.
         </p>
         <p className="text-[0.78rem]">
           © {new Date().getFullYear()} REDLINE · Your favorites, scores and settings stay on this computer · Best viewed at 1024×768 or higher

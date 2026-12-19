@@ -1,0 +1,30 @@
+@font-face {
+    /* Silkscreen (SIL Open Font License, see assets/fonts/SILKSCREEN-OFL.txt) replaces the original Minecraftia font, whose license only allows personal use. */
+    font-family: 'minecraftiaregular';
+    src: url('assets/fonts/silkscreen-latin-400-normal.woff2') format('woff2'),
+         url('assets/fonts/silkscreen-latin-400-normal.woff') format('woff');
+}
+
+body {
+    background: url('assets/images/starring.png');
+}
+
+#main {
+    width: 800px;
+    height: 600px;
+    background-color: #000000;
+    border-radius: 10px;
+    border: 3px solid #2c2c2c;
+    margin: 0 auto;
+}
+
+#footer {
+    text-align: center;
+    margin: 20px 0;
+    color: #ffffff;
+    font: 12px Courier, monospace;
+}
+
+a {
+    color: #6fc4a9;
+}

@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowsOutIcon, ArrowClockwiseIcon, ArrowSquareOutIcon, HeartIcon, TrophyIcon, InfoIcon, GameControllerIcon, KeyboardIcon, ListIcon } from '@phosphor-icons/react'
@@ -64,13 +64,41 @@ function OriginalStage({ game, runKey }: { game: OriginalGame; runKey: number })
   )
 }
 
+/** Where a self-hosted game's progress is kept (see public/hosted/_shared/save-bridge.js). */
+const saveKey = (id: string) => `redline.save.${id}`
+const MAX_SAVE = 4_000_000
+
 function EmbedStage({ game, runKey }: { game: EmbedGame; runKey: number }) {
   const [state, setState] = useState<'loading' | 'slow' | 'ready'>('loading')
+  const frameRef = useRef<HTMLIFrameElement>(null)
+  const hosted = game.provider === 'Self-hosted'
   useEffect(() => {
     setState('loading')
     const t = setTimeout(() => setState((s) => (s === 'loading' ? 'slow' : s)), 15000)
     return () => clearTimeout(t)
   }, [game.id, runKey])
+
+  // Self-hosted games can't touch REDLINE's storage. Their save bridge receives the saved data through
+  // the frame's name and posts changes back here; only messages from this exact frame are accepted.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const frameName = useMemo(() => (hosted ? `redline-save:${localStorage.getItem(saveKey(game.id)) ?? '{}'}` : undefined), [hosted, game.id, runKey])
+  useEffect(() => {
+    if (!hosted) return
+    const onMsg = (e: MessageEvent) => {
+      if (e.source !== frameRef.current?.contentWindow) return
+      const d = e.data as { source?: string; data?: unknown }
+      if (d?.source !== 'redline-save' || !d.data || typeof d.data !== 'object') return
+      const json = JSON.stringify(d.data)
+      if (json.length > MAX_SAVE) return
+      try {
+        localStorage.setItem(saveKey(game.id), json)
+      } catch {
+        /* storage full: the game keeps running, it just can't save */
+      }
+    }
+    window.addEventListener('message', onMsg)
+    return () => window.removeEventListener('message', onMsg)
+  }, [hosted, game.id])
 
   const ratio = Math.min(Math.max(game.ratio, 0.5), 2)
   const portrait = ratio < 1
@@ -78,6 +106,8 @@ function EmbedStage({ game, runKey }: { game: EmbedGame; runKey: number }) {
     <div className="relative mx-auto w-full bg-black" style={{ aspectRatio: portrait ? '16 / 10' : String(ratio) }}>
       <iframe
         key={runKey}
+        ref={frameRef}
+        name={frameName}
         src={game.embed}
         title={game.title}
         className={`absolute inset-0 h-full border-0 ${portrait ? 'left-1/2 -translate-x-1/2' : 'w-full'}`}
@@ -222,10 +252,23 @@ export default function GamePlay() {
             )}
             {game.kind === 'embed' && game.credit && (
               <p className="mt-2 border-t border-dotted border-line pt-2 text-[0.8rem] text-muted">
-                Made by {game.credit.author}, {game.credit.license} license. Hosted on REDLINE, no ads.{' '}
+                Made by {game.credit.author}, {game.credit.license} license. Hosted on REDLINE, no ads; progress saves on this computer.{' '}
+                {game.credit.notes && <>{game.credit.notes} </>}
                 <a className="link" href={game.credit.source} target="_blank" rel="noreferrer">
                   Source code
                 </a>
+                {game.credit.licenseFile && (
+                  <>
+                    {' · '}
+                    <a className="link" href={game.credit.licenseFile} target="_blank" rel="noreferrer">
+                      License
+                    </a>
+                    {' · '}
+                    <a className="link" href={game.credit.licenseFile.replace(/LICENSE\.txt$/, 'REDLINE-NOTICE.txt')} target="_blank" rel="noreferrer">
+                      What we changed
+                    </a>
+                  </>
+                )}
               </p>
             )}
           </Box>

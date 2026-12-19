@@ -1,0 +1,10 @@
+This game is redistributed by REDLINE under its original license (LICENSE.txt in this folder).
+
+Source: https://github.com/iamkun/tower_game
+Commit: c6fa84afe179b661fa71cf7cc8788d0c47ca2875
+
+Changes made by REDLINE:
+- removed Google Analytics (gtag)
+- added REDLINE’s save bridge (/hosted/_shared/save-bridge.js) so progress saves inside the sandbox
+- left out development files (git metadata, tests, READMEs, editor files)
+- removed the bundled "wenxue" font (license unknown); text uses Archivo Black (SIL Open Font License, assets/ARCHIVO-BLACK-OFL.txt) instead
