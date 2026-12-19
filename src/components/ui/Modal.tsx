@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { XIcon } from '@phosphor-icons/react'
+import { XIcon } from '../art/icons'
 
 /** Pop-up window with a title bar, like an old-school site dialog. */
 export function Modal({ open, onClose, title, children, wide = false }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {

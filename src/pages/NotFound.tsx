@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { HouseIcon, GameControllerIcon, WarningIcon } from '@phosphor-icons/react'
+import { HouseIcon, GameControllerIcon, WarningIcon } from '../components/art/icons'
 import { Riff } from '../components/art/Riff'
 import { Box, Crumbs } from '../components/ui/Box'
 import { Sketch } from '../components/ui/Sketch'

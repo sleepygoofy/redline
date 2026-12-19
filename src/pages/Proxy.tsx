@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowClockwiseIcon, FloppyDiskIcon, PencilSimpleIcon, PlugIcon, PlugsConnectedIcon, TrashIcon, WarningIcon, CheckCircleIcon, InfoIcon, LinkIcon, ShieldCheckIcon, ListIcon, QuestionIcon } from '@phosphor-icons/react'
+import { ArrowClockwiseIcon, FloppyDiskIcon, PencilSimpleIcon, PlugIcon, PlugsConnectedIcon, TrashIcon, WarningIcon, CheckCircleIcon, InfoIcon, LinkIcon, ShieldCheckIcon, ListIcon, QuestionIcon } from '../components/art/icons'
 import { isBuiltIn, useProxy, type ProxyConfig, type ProxyKind } from '../store/proxy'
 import { buildProxiedUrl, healthUrlFor, validateConfig } from '../lib/proxy'
 import { timeAgo } from '../lib/util'

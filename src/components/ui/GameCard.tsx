@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { HeartIcon } from '@phosphor-icons/react'
+import { HeartIcon } from '../art/icons'
 import type { GameInfo } from '../../data/games'
 import { useLibrary } from '../../store/library'
 import { GameArt } from '../art/GameArt'

@@ -15,7 +15,6 @@
   "dependencies": {
     "@fontsource/archivo-black": "^5.3.1",
     "@fontsource/silkscreen": "^5.3.1",
-    "@phosphor-icons/react": "^2.1.10",
     "atropos": "^2.0.2",
     "canvas-confetti": "^1.9.4",
     "gsap": "^3.15.1",

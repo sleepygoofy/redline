@@ -1,4 +1,4 @@
-import { FilmSlateIcon, GameControllerIcon, GearSixIcon, GlobeIcon, HouseIcon, ShieldCheckIcon, YoutubeLogoIcon, type Icon } from '@phosphor-icons/react'
+import { FilmSlateIcon, GameControllerIcon, GearSixIcon, GlobeIcon, HouseIcon, ShieldCheckIcon, YoutubeLogoIcon, type Icon } from '../art/icons'
 
 export interface NavItem {
   to: string

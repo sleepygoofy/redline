@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ConfettiIcon, FireIcon, GhostIcon, HeartIcon, JoystickIcon, LightningIcon, PlanetIcon, PopcornIcon, RocketIcon, StarIcon, TelevisionIcon, TrophyIcon, type Icon } from '@phosphor-icons/react'
+import { ConfettiIcon, FireIcon, GhostIcon, HeartIcon, JoystickIcon, LightningIcon, PlanetIcon, PopcornIcon, RocketIcon, StarIcon, TelevisionIcon, TrophyIcon, type Icon } from '../components/art/icons'
 import type { GameProps } from '../data/games'
 import { Hud, Overlay } from './kit'
 import { shuffle } from '../lib/util'

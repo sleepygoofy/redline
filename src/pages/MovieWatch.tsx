@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowSquareOutIcon, FilmSlateIcon, InfoIcon, ListIcon } from '@phosphor-icons/react'
+import { ArrowSquareOutIcon, FilmSlateIcon, InfoIcon, ListIcon } from '../components/art/icons'
 import { FEATURED_FILMS, detailsOf, embedOf, getFilmMeta, thumbOf, type FilmMeta } from '../lib/archive'
 import { Loader } from '../components/ui/Loader'
 import { ErrorState } from '../components/ui/States'

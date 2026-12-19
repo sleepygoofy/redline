@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ArrowClockwiseIcon, WarningIcon } from '@phosphor-icons/react'
+import { ArrowClockwiseIcon, WarningIcon } from '../art/icons'
 import { Riff, type RiffMood, type RiffPose } from '../art/Riff'
 
 export function ErrorState({ title = 'Oops! Something went wrong.', message, onRetry, children }: { title?: string; message?: string; onRetry?: () => void; children?: ReactNode }) {

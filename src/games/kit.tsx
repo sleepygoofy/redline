@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { PlayIcon } from '@phosphor-icons/react'
+import { PlayIcon } from '../components/art/icons'
 
 export const INK = '#111111'
 export const PAL = {

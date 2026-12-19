@@ -18,7 +18,7 @@ import {
   MagnifyingGlassIcon,
   ProhibitIcon,
   BookOpenIcon,
-} from '@phosphor-icons/react'
+} from '../components/art/icons'
 import { useBrowser, type Bookmark } from '../store/browser'
 import { useProxy, useVerifiedProxy } from '../store/proxy'
 import { engineById, ENGINES, resolveInput } from '../lib/search'

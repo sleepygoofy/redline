@@ -1,7 +1,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowsOutIcon, ArrowClockwiseIcon, ArrowSquareOutIcon, HeartIcon, TrophyIcon, InfoIcon, GameControllerIcon, KeyboardIcon, ListIcon } from '@phosphor-icons/react'
+import { ArrowsOutIcon, ArrowClockwiseIcon, ArrowSquareOutIcon, HeartIcon, TrophyIcon, InfoIcon, GameControllerIcon, KeyboardIcon, ListIcon } from '../components/art/icons'
 import { GAMES, byPopularity, resolveGame, type EmbedGame, type OriginalGame } from '../data/games'
 import { externalFromMd5 } from '../lib/catalog'
 import { useLibrary } from '../store/library'

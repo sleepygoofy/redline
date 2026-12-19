@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { DownloadSimpleIcon, TrashIcon, UploadSimpleIcon, ArrowCounterClockwiseIcon, UserIcon, PaletteIcon, FilmStripIcon, SpeakerHighIcon, LayoutIcon, YoutubeLogoIcon, TrophyIcon, FloppyDiskIcon, MonitorIcon } from '@phosphor-icons/react'
+import { DownloadSimpleIcon, TrashIcon, UploadSimpleIcon, ArrowCounterClockwiseIcon, UserIcon, PaletteIcon, FilmStripIcon, SpeakerHighIcon, LayoutIcon, YoutubeLogoIcon, TrophyIcon, FloppyDiskIcon, MonitorIcon } from '../components/art/icons'
 import { ACCENTS, useSettings, type MotionPref, type ThemeName, type UiScale } from '../store/settings'
 import { useLibrary } from '../store/library'
 import { resolveGame } from '../data/games'

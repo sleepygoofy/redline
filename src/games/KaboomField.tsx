@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { FlagIcon } from '@phosphor-icons/react'
+import { FlagIcon } from '../components/art/icons'
 import type { GameProps } from '../data/games'
 import { Hud, Overlay } from './kit'
 import { sfx } from '../lib/sound'

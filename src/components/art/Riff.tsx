@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { useId, type CSSProperties } from 'react'
 
 /**
  * Riff — REDLINE's mischievous cartoon rabbit.
@@ -16,24 +16,48 @@ const RED = '#e3262e'
 const SW = 4.5
 const line = { stroke: INK, strokeWidth: SW, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
 
-/** Head drawn around a local origin; eyes look toward (lx, ly) in -1..1. */
+/**
+ * Head drawn around a local origin; eyes look toward (lx, ly) in -1..1.
+ * Drawn to match Riff's reference art (src/assets/riff/riff-point.webp): heavy paddle ears (one swept
+ * back over his head, one flopped behind with a red lining), a spiky crown tuft, a cream face with
+ * jagged cheek fluff, big scheming eyes under heavy lids, a small red nose and a lopsided open grin
+ * with one buck tooth.
+ */
 function Head({ mood, lx = 0.4, ly = 0 }: { mood: RiffMood; lx?: number; ly?: number }) {
+  const scheming = mood === 'grin' || mood === 'sly' || mood === 'wink'
+  const uid = useId().replace(/:/g, '')
   const eye = (cx: number, cy: number, side: -1 | 1) => {
     if (mood === 'dizzy')
-      return <path d={`M${cx - 8} ${cy - 2}c4-10 16-6 12 2s-14 6-12-4c2-8 10-6 10 0`} fill="none" {...line} strokeWidth={3.5} />
-    if (mood === 'wink' && side === 1) return <path d={`M${cx - 11} ${cy + 2}q11-10 22 0`} fill="none" {...line} strokeWidth={4} />
-    const lid = mood === 'sly' ? 7 : mood === 'sad' ? 4 : 0
+      return (
+        <g>
+          <ellipse cx={cx} cy={cy} rx="13" ry="18" fill="#fffaf0" {...line} strokeWidth={3.5} />
+          <path d={`M${cx - 7} ${cy + 1}c2-9 13-8 13 0s-10 8-11 1c0-5 6-6 7-2`} fill="none" {...line} strokeWidth={3} />
+        </g>
+      )
+    if (mood === 'wink' && side === 1) return <path d={`M${cx - 13} ${cy + 1}q13-12 26 2`} fill="none" {...line} strokeWidth={5} />
+    // Heavy top lid: slants down toward the nose when he's up to something.
+    const inner = side === -1 ? 1 : -1 // which way is the middle of the face
+    const lidDepth = mood === 'sly' ? 15 : scheming ? 10 : mood === 'sad' ? 9 : 0
+    const tilt = scheming ? 7 : mood === 'sad' ? -7 : 0
+    const lidInner = cy - 19 + lidDepth + tilt
+    const lidOuter = cy - 19 + lidDepth - tilt
+    const xi = cx + 15 * inner
+    const xo = cx - 15 * inner
     return (
       <g>
-        <ellipse cx={cx} cy={cy} rx="12.5" ry="17" fill="#fffaf0" {...line} strokeWidth={3.5} />
-        <ellipse cx={cx + lx * 5} cy={cy + 3 + ly * 5} rx="5.5" ry="8" fill={INK} />
-        <circle cx={cx + lx * 5 + 2} cy={cy - 1 + ly * 5} r="2" fill="#fff" />
-        {lid > 0 && (
-          <path
-            d={mood === 'sly' ? `M${cx - 14} ${cy - 18}L${cx + 14} ${cy - 18}L${cx + 14} ${cy - 18 + lid + (side === 1 ? 4 : 0)}Q${cx} ${cy - 6 + lid} ${cx - 14} ${cy - 18 + lid + (side === -1 ? 4 : 0)}Z` : `M${cx - 14} ${cy - 18}H${cx + 14}V${cy - 14 + lid}Q${cx} ${cy - 8} ${cx - 14} ${cy - 14 + lid}Z`}
-            fill={FUR}
-          />
+        <clipPath id={`e${uid}${side}`}>
+          <ellipse cx={cx} cy={cy} rx="13" ry="18.5" />
+        </clipPath>
+        <ellipse cx={cx} cy={cy} rx="13" ry="18.5" fill="#fffaf0" />
+        <ellipse cx={cx + lx * 5 + inner * 1.5} cy={cy + 4 + ly * 5} rx="6.5" ry="9" fill={INK} />
+        <circle cx={cx + lx * 5 + inner * 1.5 + 2.2} cy={cy + ly * 5} r="2.3" fill="#fff" />
+        {lidDepth > 0 && (
+          <g clipPath={`url(#e${uid}${side})`}>
+            <path d={`M${xo} ${cy - 22}L${xi} ${cy - 22}L${xi} ${lidInner}Q${cx} ${(lidInner + lidOuter) / 2 + 3} ${xo} ${lidOuter}Z`} fill={FUR} />
+            <path d={`M${xi} ${lidInner}Q${cx} ${(lidInner + lidOuter) / 2 + 3} ${xo} ${lidOuter}`} fill="none" {...line} strokeWidth={3} />
+          </g>
         )}
+        <ellipse cx={cx} cy={cy} rx="13" ry="18.5" fill="none" {...line} strokeWidth={3.5} />
       </g>
     )
   }
@@ -43,21 +67,23 @@ function Head({ mood, lx = 0.4, ly = 0 }: { mood: RiffMood; lx?: number; ly?: nu
       case 'wow':
         return (
           <g>
-            <ellipse cx="14" cy="40" rx="12" ry="15" fill="#5c0c10" {...line} strokeWidth={4} />
-            <ellipse cx="14" cy="48" rx="7" ry="5" fill="#f07a86" />
+            <ellipse cx="10" cy="40" rx="12" ry="14" fill="#5c0c10" {...line} strokeWidth={4} />
+            <path d="M2 48q8-7 16 0q-8 6-16 0z" fill="#f07a86" />
           </g>
         )
       case 'sad':
       case 'dizzy':
-        return <path d="M-4 46q18-14 36 0" fill="none" {...line} />
+        return <path d="M-6 46q16-13 32 2" fill="none" {...line} strokeWidth={4.5} />
       default:
-        // big lopsided mischievous grin with buck teeth
+        // big lopsided open grin, wider on his left (our right), one buck tooth hanging from the top lip
         return (
           <g>
-            <path d="M-22 26q10 38 44 32q18-4 22-30q-30 10-66-2z" fill="#5c0c10" {...line} strokeWidth={4} />
-            <path d="M-8 48q12 12 30 4q-4-10-16-10q-10 0-14 6z" fill="#f07a86" />
-            <path d="M4 30h14v10q-7 3-14 0z" fill="#fffaf0" {...line} strokeWidth={3} />
-            <path d="M11 30v9" stroke={INK} strokeWidth={2.5} />
+            <path d="M-26 24C-20 48 0 58 18 56C38 54 50 40 52 16C30 30 0 32 -26 24Z" fill="#5c0c10" {...line} strokeWidth={4} />
+            <path d="M-8 47C2 56 22 58 34 48C28 40 12 38 -8 47Z" fill="#f07a86" />
+            <path d="M2 29.5h15v11c-5 2.5-10 2.5-15 0z" fill="#fffaf0" {...line} strokeWidth={3} />
+            <path d="M9.5 30v10" stroke={INK} strokeWidth={2.2} />
+            {/* smile creases */}
+            <path d="M-30 18q2 6 6 7M54 10q0 6-4 8" fill="none" {...line} strokeWidth={3} />
           </g>
         )
     }
@@ -65,39 +91,51 @@ function Head({ mood, lx = 0.4, ly = 0 }: { mood: RiffMood; lx?: number; ly?: nu
 
   return (
     <g>
-      {/* ears: one tall and proud, one flopped over */}
-      <path d="M-30 -40C-50 -90 -44 -150 -20 -160C0 -166 2 -120 -4 -52" fill={FUR} {...line} />
-      <path d="M8 -46C14 -100 50 -138 84 -128C112 -120 122 -84 120 -40C119 -24 100 -22 100 -40C100 -70 92 -100 70 -104C50 -106 36 -80 28 -40" fill={FUR} {...line} />
-      <path d="M52 -110C76 -118 100 -100 108 -60" fill="none" stroke={RED} strokeWidth={6} strokeLinecap="round" opacity={0.85} />
-      {/* skull */}
-      <path d="M-56 0C-60 -40 -30 -66 4 -64C40 -62 62 -36 58 2C56 30 34 52 2 52C-30 52 -54 32 -56 0Z" fill={FUR} {...line} />
-      {/* mischievous forehead tuft */}
-      <path d="M-20 -60L-30 -82L-8 -66L-4 -92L10 -64L26 -80L22 -56Z" fill={FUR} {...line} strokeWidth={4} />
-      {/* cream face mask with spiky cheek tufts */}
+      {/* far ear: flopped back behind his head, red lining */}
+      <path d="M18 -50C34 -84 84 -102 116 -86C142 -72 150 -36 138 -10C132 2 116 2 116 -12C118 -36 104 -60 82 -62C62 -64 46 -50 38 -36Z" fill={FUR} {...line} />
+      <path d="M50 -58C66 -78 98 -84 118 -68C132 -54 134 -32 128 -18C124 -38 110 -58 88 -62C74 -64 60 -62 50 -58Z" fill={RED} />
+      {/* near ear: a heavy paddle swept up and back over his head */}
+      <path d="M-26 -50C-38 -100 -8 -146 42 -160C78 -170 110 -166 120 -150C126 -138 110 -132 92 -133C56 -132 22 -112 4 -58Z" fill={FUR} {...line} />
+      <path d="M-6 -110C12 -134 44 -150 84 -152" fill="none" stroke="#4a3f3f" strokeWidth={5} strokeLinecap="round" />
+      {/* skull, a touch wider at the cheeks */}
+      <path d="M-60 2C-64 -40 -32 -66 2 -66C40 -66 66 -38 62 2C60 32 34 56 0 56C-34 56 -58 34 -60 2Z" fill={FUR} {...line} />
+      {/* spiky crown tuft */}
+      <path d="M-24 -58L-38 -84L-14 -70L-12 -98L4 -70L20 -92L22 -64L40 -74L28 -54Z" fill={FUR} {...line} strokeWidth={4} />
+      {/* black cheek fur sticking out past the mask */}
+      <path d="M-56 -4L-78 -2L-62 8L-80 16L-58 20L-70 32L-48 28Z" fill={FUR} {...line} strokeWidth={4} />
+      <path d="M58 -8L80 -8L64 4L82 12L60 16L72 28L50 24Z" fill={FUR} {...line} strokeWidth={4} />
+      {/* cream face: two lobes around the eyes, spiky cheek fluff, full muzzle */}
       <path
-        d="M-40 -6C-46 -30 -26 -40 -10 -34C-2 -46 22 -46 30 -32C46 -40 64 -26 56 -4L68 6L54 10L62 22L46 22C40 44 18 58 -4 56C-24 54 -38 40 -40 24L-56 22L-44 12L-58 2Z"
+        d="M-44 -6C-50 -32 -30 -46 -12 -38C-4 -50 24 -50 32 -36C50 -44 66 -28 58 -6L72 2L58 8L68 18L50 20C46 46 22 60 -2 58C-28 56 -42 42 -46 22L-64 20L-50 12L-66 4L-48 0Z"
         fill={CREAM}
         {...line}
       />
       {eye(-14, -14, -1)}
-      {eye(20, -14, 1)}
-      {/* brows */}
+      {eye(17, -14, 1)}
+      {/* brows: thick wedges */}
       {mood !== 'dizzy' && (
         <path
-          d={mood === 'sad' ? 'M-26 -32l20 4M32 -32l-20 4' : mood === 'wow' ? 'M-26 -36q10-8 22 -2M10 -38q12-6 22 2' : 'M-26 -33l22 8M8 -25l26 -9'}
-          fill="none"
+          d={
+            mood === 'sad'
+              ? 'M-30 -42Q-18 -46 -4 -38L-6 -34Q-18 -40 -30 -38ZM34 -42Q22 -46 8 -38L10 -34Q22 -40 34 -38Z'
+              : mood === 'wow'
+                ? 'M-30 -44Q-16 -58 -2 -46L-4 -42Q-16 -52 -28 -40ZM4 -46Q18 -58 32 -44L30 -40Q18 -52 6 -42Z'
+                : 'M-32 -46L-2 -32L-4 -28L-32 -40ZM34 -48L6 -32L8 -28L34 -42Z'
+          }
+          fill={INK}
           {...line}
-          strokeWidth={5}
+          strokeWidth={2}
         />
       )}
       {/* nose */}
-      <ellipse cx="14" cy="16" rx="9" ry="7" fill={RED} {...line} strokeWidth={3.5} />
-      <ellipse cx="11" cy="13" rx="3" ry="2" fill="#fff" opacity={0.8} />
+      <ellipse cx="9" cy="12" rx="8.5" ry="6.5" fill={RED} {...line} strokeWidth={3.5} />
+      <ellipse cx="6" cy="9.5" rx="2.8" ry="1.8" fill="#fff" opacity={0.85} />
       {/* whisker dots */}
       <g fill={INK}>
-        <circle cx="-14" cy="24" r="1.6" />
-        <circle cx="-8" cy="28" r="1.6" />
-        <circle cx="40" cy="24" r="1.6" />
+        <circle cx="-20" cy="16" r="1.7" />
+        <circle cx="-14" cy="21" r="1.7" />
+        <circle cx="34" cy="16" r="1.7" />
+        <circle cx="40" cy="12" r="1.7" />
       </g>
       {mouth()}
     </g>
@@ -125,7 +163,7 @@ function Glove({ x, y, rot = 0, point = false, scale = 1 }: { x: number; y: numb
 
 function Sneaker({ x, y, flip = false, rot = 0 }: { x: number; y: number; flip?: boolean; rot?: number }) {
   return (
-    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${flip ? -1 : 1} 1)`}>
+    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${flip ? -1.25 : 1.25} 1.25) translate(0 -3)`}>
       <path d="M-30 4C-34 -16 -14 -26 6 -22C22 -20 40 -12 46 0C50 10 44 16 34 16H-22C-30 16 -32 10 -30 4Z" fill={RED} {...line} />
       <path d="M-30 6H48" {...line} strokeWidth={3.5} />
       <path d="M-29 8H46C46 14 40 16 34 16H-22C-28 16 -30 12 -29 8Z" fill="#fffaf0" />
@@ -149,7 +187,7 @@ export function Riff({ pose = 'stand', mood = 'grin', className, style, title = 
 
   if (pose === 'head')
     return (
-      <svg viewBox="-80 -175 200 240" {...common}>
+      <svg viewBox="-86 -182 240 246" {...common}>
         <Head mood={mood} />
       </svg>
     )
@@ -157,7 +195,7 @@ export function Riff({ pose = 'stand', mood = 'grin', className, style, title = 
   if (pose === 'peek')
     // Head and both gloves gripping an edge on the left of the drawing; place this so the right edge overlaps a card.
     return (
-      <svg viewBox="-90 -175 190 250" {...common}>
+      <svg viewBox="-96 -186 250 262" {...common}>
         <g transform="rotate(-12)">
           <Head mood={mood} lx={-0.8} ly={0.1} />
         </g>
@@ -168,7 +206,7 @@ export function Riff({ pose = 'stand', mood = 'grin', className, style, title = 
 
   if (pose === 'run')
     return (
-      <svg viewBox="-40 -40 330 380" {...common}>
+      <svg viewBox="-40 -96 372 436" {...common}>
         <g stroke={INK} strokeWidth="5" strokeLinecap="round" opacity="0.8">
           <path d="M-20 170h50M-30 200h44M-10 230h36" />
         </g>
@@ -189,7 +227,7 @@ export function Riff({ pose = 'stand', mood = 'grin', className, style, title = 
 
   if (pose === 'sit')
     return (
-      <svg viewBox="-20 -40 300 360" {...common}>
+      <svg viewBox="-20 -58 330 378" {...common}>
         <Limb d="M110 250C96 270 76 276 60 280" />
         <Limb d="M170 250C190 266 210 276 228 280" />
         <Sneaker x={54} y={284} flip />
@@ -207,7 +245,7 @@ export function Riff({ pose = 'stand', mood = 'grin', className, style, title = 
 
   // stand: leaning in, pointing at the viewer
   return (
-    <svg viewBox="-60 -40 360 400" {...common}>
+    <svg viewBox="-60 -72 392 432" {...common}>
       <ellipse cx="150" cy="350" rx="120" ry="12" fill={INK} opacity="0.85" />
       <Limb d="M136 250C120 280 100 300 84 326" />
       <Limb d="M168 250C186 280 200 300 214 326" />

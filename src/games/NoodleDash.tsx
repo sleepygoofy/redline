@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDownIcon, ArrowLeftIcon, ArrowRightIcon, ArrowUpIcon } from '@phosphor-icons/react'
+import { ArrowDownIcon, ArrowLeftIcon, ArrowRightIcon, ArrowUpIcon } from '../components/art/icons'
 import type { GameProps } from '../data/games'
 import { Hud, INK, Overlay, PAL, dots, eyes, inkCircle, useHeldKeys, useLoop, useSwipe } from './kit'
 import { sfx } from '../lib/sound'

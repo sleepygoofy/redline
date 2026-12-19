@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowSquareOutIcon, MagnifyingGlassIcon, PlayIcon, TelevisionIcon, YoutubeLogoIcon, LinkIcon, UsersIcon, StarIcon } from '@phosphor-icons/react'
+import { ArrowSquareOutIcon, MagnifyingGlassIcon, PlayIcon, TelevisionIcon, YoutubeLogoIcon, LinkIcon, UsersIcon, StarIcon } from '../components/art/icons'
 import { FEATURED_CHANNELS, POPULAR_VIDEOS, QUICK_LINKS } from '../data/youtube'
 import { embedOfVideo, lookupVideo, parseVideoId, searchVideos, thumbOfVideo, watchUrl, youtubeSearchUrl, type Video } from '../lib/youtube'
 import { useSettings } from '../store/settings'

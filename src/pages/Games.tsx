@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowDownIcon, ClockCounterClockwiseIcon, GlobeHemisphereWestIcon, HeartIcon, ListIcon, MagnifyingGlassIcon, ShuffleIcon, GameControllerIcon } from '@phosphor-icons/react'
+import { ArrowDownIcon, ClockCounterClockwiseIcon, GlobeHemisphereWestIcon, HeartIcon, ListIcon, MagnifyingGlassIcon, ShuffleIcon, GameControllerIcon } from '../components/art/icons'
 import { GAMES, GAME_CATEGORIES, byNewest, byPopularity, resolveGame, searchGames, type EmbedGame, type GameCategory } from '../data/games'
 import { fetchCatalog } from '../lib/catalog'
 import { useLibrary } from '../store/library'
