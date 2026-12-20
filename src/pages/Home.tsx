@@ -53,7 +53,7 @@ function Hero() {
         More
         <ArrowDownIcon weight="bold" />
       </a>
-      <Spin pose="wave" mood="grin" className="hero-spin riff-opt pointer-events-none absolute bottom-6 right-[4vw] hidden h-[clamp(160px,26vh,250px)] w-auto md:block" />
+      <Spin pose="wave" mood="grin" className="hero-spin riff-opt pointer-events-none absolute right-[4vw] top-[calc(100svh-clamp(160px,26vh,250px)-1.5rem)] hidden h-[clamp(160px,26vh,250px)] w-auto md:block" />
     </section>
   )
 }
