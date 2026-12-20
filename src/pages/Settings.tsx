@@ -28,10 +28,11 @@ function Check({ checked, onChange, label, hint, disabled }: { checked: boolean;
   )
 }
 
+// ids are old (cream/night/comic) so saved settings keep working. they're all dark now, just different glows
 const THEMES: Array<{ id: ThemeName; name: string; site: string; box: string; line: string; blurb: string }> = [
-  { id: 'cream', name: 'Classic', site: '#ececec', box: '#ffffff', line: '#b8b8b8', blurb: 'Light gray and white, the original look.' },
-  { id: 'night', name: 'Midnight', site: '#0f1428', box: '#161d38', line: '#2e3a6b', blurb: 'Dark boxes, easy on the eyes.' },
-  { id: 'comic', name: 'Sky Blue', site: '#cddff3', box: '#f7fbff', line: '#7da3cf', blurb: 'Cool blue panels.' },
+  { id: 'cream', name: 'Teal', site: '#050808', box: '#2fa69b', line: '#1c3b38', blurb: 'The default. Teal glow on black.' },
+  { id: 'night', name: 'Ice', site: '#04060a', box: '#5a8cd2', line: '#1d2b40', blurb: 'Colder, blue glow.' },
+  { id: 'comic', name: 'Ember', site: '#090706', box: '#c87850', line: '#3a261c', blurb: 'Warm orange glow.' },
 ]
 
 const MOTION: Array<{ id: MotionPref; name: string; blurb: string }> = [
@@ -97,7 +98,7 @@ export default function Settings() {
         <p className="text-[0.88rem] text-muted">Everything here is saved on this computer only.</p>
       </div>
       {msg && (
-        <p className="mb-2.5 border border-[#d9a400] bg-[#fff8d6] px-2 py-1.5 font-bold text-[#3a2a00]" role="status">
+        <p className="mb-3 rounded border border-teal/50 bg-teal/10 px-3 py-2 font-semibold text-bone" role="status">
           {msg}
         </p>
       )}
@@ -108,7 +109,7 @@ export default function Settings() {
             <span className="font-bold">Display name:</span>
             <input className="field mt-0.5" value={s.displayName} maxLength={24} onChange={(e) => s.set({ displayName: e.target.value })} />
           </label>
-          <p className="mt-1 text-[0.82rem] text-muted">Shown in the header. Never sent anywhere.</p>
+          <p className="mt-1 text-[0.82rem] text-muted">Only kept on this computer. Never sent anywhere.</p>
         </Card>
 
         <Card title="Color scheme" icon={<PaletteIcon weight="fill" />} tone="blue">
@@ -116,8 +117,8 @@ export default function Settings() {
             {THEMES.map((t) => (
               <label key={t.id} className="flex cursor-pointer items-center gap-2">
                 <input type="radio" name="theme" checked={s.theme === t.id} onChange={() => (s.set({ theme: t.id }), sfx.click())} />
-                <span className="grid h-8 w-12 shrink-0 place-items-center border" style={{ background: t.site, borderColor: t.line }} aria-hidden>
-                  <span className="h-4 w-8 border" style={{ background: t.box, borderColor: t.line }} />
+                <span className="grid h-8 w-12 shrink-0 place-items-center rounded border" style={{ background: t.site, borderColor: t.line }} aria-hidden>
+                  <span className="h-3 w-7 rounded-full" style={{ background: t.box, boxShadow: `0 0 10px ${t.box}` }} />
                 </span>
                 <span>
                   <b>{t.name}</b>
@@ -136,7 +137,7 @@ export default function Settings() {
                 aria-label={a.name}
                 title={a.name}
                 onClick={() => (s.set({ accent: a.value }), sfx.pop())}
-                className={`h-6 w-6 border ${s.accent === a.value ? 'border-2 border-black outline outline-1 outline-white' : 'border-black/40'}`}
+                className={`h-7 w-7 rounded-full ${s.accent === a.value ? 'outline outline-2 outline-offset-2 outline-bone' : ''}`}
                 style={{ background: a.value }}
               />
             ))}
@@ -161,12 +162,12 @@ export default function Settings() {
         <Card title="Page background" icon={<MonitorIcon weight="fill" />} tone="navy">
           <Check
             label="Animated backgrounds"
-            hint="A slow moving pattern around the site on wide screens."
+            hint="The slowly turning globe behind the site."
             checked={s.animatedBg}
             onChange={(v) => s.set({ animatedBg: v })}
           />
           <p className="mt-1 text-[0.82rem] text-muted">
-            Turns itself off automatically when animations are reduced, on small screens, on slower computers (or if it starts dropping frames), and while a game or movie is playing, so games always get full speed.
+            When it’s off (or animations are reduced, or your computer can’t keep up) the globe still shows, it just stops turning. It also holds still while a game or movie is playing so they get full speed.
           </p>
         </Card>
 
@@ -192,7 +193,7 @@ export default function Settings() {
             ))}
           </div>
           <Check label="Show the news ticker" checked={s.showTicker} onChange={(v) => s.set({ showTicker: v })} />
-          <Check label="Show Riff, the REDLINE rabbit" checked={s.showMascot} onChange={(v) => s.set({ showMascot: v })} />
+          <Check label="Show Spin, the Redline mascot" checked={s.showMascot} onChange={(v) => s.set({ showMascot: v })} />
         </Card>
 
         <Card title="YouTube search" icon={<YoutubeLogoIcon weight="fill" />} tone="red" id="youtube">

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { HouseIcon, GameControllerIcon, WarningIcon } from '../components/art/icons'
-import { Riff } from '../components/art/Riff'
+import { Spin } from '../components/art/Spin'
 import { Box, Crumbs } from '../components/ui/Box'
 import { Sketch } from '../components/ui/Sketch'
 import { GameGrid } from '../components/ui/GameCard'
@@ -26,10 +26,10 @@ export default function NotFound() {
             />
             <span className="relative font-display text-[3rem] leading-none text-red [text-shadow:2px_2px_0_#fff]">404</span>
           </div>
-          <Riff pose="head" mood="dizzy" className="riff-opt h-24 w-24 shrink-0" />
+          <Spin pose="head" mood="dizzy" className="riff-opt h-24 w-24 shrink-0" />
           <div className="max-w-sm text-center sm:text-left">
             <p className="text-[1.1rem] font-bold">Whoops! This page doesn’t exist.</p>
-            <p className="mt-1 text-[0.92rem] text-muted">Riff looked everywhere. The link may be old or mistyped.</p>
+            <p className="mt-1 text-[0.92rem] text-muted">Spin looked all over the globe. The link may be old or mistyped.</p>
             <div className="mt-2.5 flex flex-wrap justify-center gap-1.5 sm:justify-start">
               <Link to="/" className="btn-arcade btn-gold">
                 <HouseIcon weight="fill" /> Home page

@@ -9,7 +9,7 @@ import { Loader } from '../components/ui/Loader'
 import { ErrorBoundary } from '../components/layout/ErrorBoundary'
 import { GameRow } from '../components/ui/GameCard'
 import { Box, Columns, Crumbs } from '../components/ui/Box'
-import { Riff } from '../components/art/Riff'
+import { Spin } from '../components/art/Spin'
 import { sfx } from '../lib/sound'
 import { celebrate } from '../lib/confetti'
 import NotFound from './NotFound'
@@ -125,7 +125,7 @@ function EmbedStage({ game, runKey }: { game: EmbedGame; runKey: number }) {
             <Loader label={`Loading ${game.title}`} />
           ) : (
             <div className="max-w-sm p-4 text-center">
-              <Riff pose="head" mood="sad" className="riff-opt mx-auto h-16 w-16" />
+              <Spin pose="head" mood="sad" className="riff-opt mx-auto h-16 w-16" />
               <p className="mt-1 font-bold">This game is taking a while to load…</p>
               <p className="mt-1 text-[0.88rem] text-[#555]">The game server may be slow, or your network may block it. Keep waiting, or open it directly.</p>
               <a className="btn-arcade btn-gold btn-sm mt-2" href={game.embed} target="_blank" rel="noreferrer">

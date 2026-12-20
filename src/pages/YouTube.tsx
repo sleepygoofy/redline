@@ -187,7 +187,7 @@ export default function YouTube() {
           </form>
           <p className="mt-1.5 text-[0.8rem] text-muted">Paste any YouTube link to play it here. {apiKey ? 'Searching uses your YouTube API key.' : 'Search opens YouTube in a new tab.'}</p>
           {notice && (
-            <p className="mt-2 border border-[#d9a400] bg-[#fff8d6] px-2 py-1.5 text-[0.88rem] text-[#3a2a00]" role="status">
+            <p className="mt-2 rounded border border-gold/40 bg-gold/10 px-3 py-2 text-[0.88rem] text-text" role="status">
               {notice}{' '}
               {!apiKey && notice.includes('API key') && (
                 <Link to="/settings#youtube" className="link font-bold">

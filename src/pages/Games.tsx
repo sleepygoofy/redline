@@ -144,15 +144,17 @@ export default function Games() {
                 <p className="p-1.5 text-[0.85rem] text-muted">No favorites yet. Click a game’s ♥ to save it here.</p>
               )}
             </Box>
-            {recentGames.length > 0 && (
-              <Box title="Recently Played" icon={<ClockCounterClockwiseIcon weight="bold" />} tone="blue" bodyClass="p-1">
+            <Box id="recent" title="Recently Played" icon={<ClockCounterClockwiseIcon weight="bold" />} tone="blue" bodyClass="p-1">
+              {recentGames.length ? (
                 <ul className="rows">
                   {recentGames.map((g) => (
                     <GameRow key={g.id} game={g} />
                   ))}
                 </ul>
-              </Box>
-            )}
+              ) : (
+                <p className="p-1.5 text-[0.85rem] text-muted">Nothing yet. Games you play land here.</p>
+              )}
+            </Box>
           </>
         }
       >

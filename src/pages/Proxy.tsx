@@ -4,7 +4,7 @@ import { ArrowClockwiseIcon, FloppyDiskIcon, PencilSimpleIcon, PlugIcon, PlugsCo
 import { isBuiltIn, useProxy, type ProxyConfig, type ProxyKind } from '../store/proxy'
 import { buildProxiedUrl, healthUrlFor, validateConfig } from '../lib/proxy'
 import { timeAgo } from '../lib/util'
-import { Riff } from '../components/art/Riff'
+import { Spin } from '../components/art/Spin'
 import { Box, Columns, Crumbs } from '../components/ui/Box'
 import { EmptyState } from '../components/ui/States'
 import { sfx } from '../lib/sound'
@@ -35,7 +35,7 @@ const TROUBLE = [
 function StatusLamp() {
   const { status, last, configs, activeId } = useProxy()
   const active = configs.find((c) => c.id === activeId)
-  const lamp = { disconnected: '#7a7f95', checking: '#ffc21a', connected: '#3fdc5a', error: '#ff3b3b' }[status]
+  const lamp = { disconnected: '#5d6463', checking: '#d8b36a', connected: '#4fc59b', error: '#e0534f' }[status]
   const title = {
     disconnected: 'Not connected',
     checking: 'Checking connection…',
@@ -46,14 +46,14 @@ function StatusLamp() {
     <div className="flex items-start gap-3">
       <div className="relative mr-3 shrink-0">
         <span
-          className={`block h-12 w-12 rounded-full border-2 border-[#333] ${status === 'checking' ? 'anim-blink' : ''}`}
-          style={{ background: `radial-gradient(circle at 35% 30%, #fff 0 8%, ${lamp} 30%, #000 140%)`, boxShadow: status === 'disconnected' ? 'none' : `0 0 10px ${lamp}` }}
+          className={`block h-12 w-12 rounded-full border-4 border-[#0a0f0f] ${status === 'checking' ? 'anim-blink' : ''}`}
+          style={{ background: lamp, boxShadow: status === 'disconnected' ? 'none' : `0 0 0 1px ${lamp}, 0 0 22px ${lamp}` }}
           aria-hidden
         />
-        <Riff pose="head" mood={status === 'connected' ? 'grin' : status === 'error' ? 'dizzy' : status === 'checking' ? 'wow' : 'sly'} className="riff-opt absolute -bottom-3 -right-4 h-8 w-8" />
+        <Spin pose="head" mood={status === 'connected' ? 'grin' : status === 'error' ? 'dizzy' : status === 'checking' ? 'wow' : 'sly'} className="riff-opt absolute -bottom-3 -right-4 h-9 w-9" />
       </div>
       <div className="min-w-0" role="status" aria-live="polite">
-        <p className="font-display text-[1.35rem] leading-tight" style={{ color: status === 'connected' ? '#2f8f2f' : status === 'error' ? '#d81f27' : undefined }}>
+        <p className="font-display text-[1.35rem] leading-tight" style={{ color: status === 'disconnected' ? undefined : lamp }}>
           {title}
         </p>
         {active && status !== 'disconnected' && <p className="text-[0.88rem]">Using “{active.name}”</p>}

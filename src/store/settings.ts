@@ -6,12 +6,12 @@ export type MotionPref = 'system' | 'full' | 'reduced' | 'off'
 export type UiScale = 'cozy' | 'comfy' | 'big'
 
 export const ACCENTS = [
-  { name: 'Redline Red', value: '#e8202a', ink: '#ffffff' },
-  { name: 'Cartoon Blue', value: '#2a7be4', ink: '#ffffff' },
-  { name: 'Golden Ticket', value: '#ffc21a', ink: '#111111' },
-  { name: 'Slime Green', value: '#3ccf8e', ink: '#111111' },
-  { name: 'Bubblegum', value: '#ff7eb6', ink: '#111111' },
-  { name: 'Grape Soda', value: '#8b5cf6', ink: '#ffffff' },
+  { name: 'Teal', value: '#2fa69b', ink: '#041010' },
+  { name: 'Bone', value: '#ece5dc', ink: '#070a0a' },
+  { name: 'Red', value: '#d8443f', ink: '#ffffff' },
+  { name: 'Ice', value: '#6aa8de', ink: '#06101c' },
+  { name: 'Gold', value: '#d8b36a', ink: '#1a1206' },
+  { name: 'Violet', value: '#9a7bd6', ink: '#0e0818' },
 ] as const
 
 export interface SettingsState {
@@ -35,7 +35,7 @@ export interface SettingsState {
 const defaults = {
   displayName: 'Player 1',
   theme: 'cream' as ThemeName,
-  accent: '#e8202a',
+  accent: '#2fa69b',
   motion: 'system' as MotionPref,
   sound: true,
   volume: 0.5,
@@ -54,7 +54,16 @@ export const useSettings = create<SettingsState>()(
       set: (patch) => set(patch),
       reset: () => set(defaults),
     }),
-    { name: 'redline.settings', version: 1 },
+    {
+      name: 'redline.settings',
+      version: 2,
+      // v1 was the red 2004 site. reset the colour picks to the new ones, keep everything else
+      migrate: (old, v) => {
+        const s = (old ?? {}) as Partial<SettingsState>
+        if (v < 2) return { ...s, accent: defaults.accent, theme: defaults.theme }
+        return s as SettingsState
+      },
+    },
   ),
 )
 

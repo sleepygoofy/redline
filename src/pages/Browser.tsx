@@ -118,8 +118,8 @@ function SearchResults({ q, engine, onOpen, onNewTab }: { q: string; engine: str
   return (
     <div className="space-y-3 p-2.5">
       {answer && (
-        <div className="flex gap-3 border border-[#d9a400] bg-[#fff8d6] p-2.5 text-[#2b1d00]">
-          {answer.image && <img src={answer.image} alt="" className="h-20 w-20 shrink-0 border border-[#999] bg-white object-contain" loading="lazy" />}
+        <div className="flex gap-3 rounded border border-gold/40 bg-gold/10 p-3 text-text">
+          {answer.image && <img src={answer.image} alt="" className="h-20 w-20 shrink-0 rounded bg-white object-contain" loading="lazy" />}
           <div className="min-w-0">
             <p className="text-[1.05rem] font-bold">{answer.heading}</p>
             {answer.answer && <p className="font-bold">{answer.answer}</p>}
@@ -462,7 +462,7 @@ export default function Browser() {
           </span>
         </div>
         {toast && (
-          <div className="flex items-center gap-2 border-t border-[#d9a400] bg-[#fff8d6] px-2 py-1.5 text-[0.88rem] font-bold text-[#3a2a00]" role="status">
+          <div className="flex items-center gap-2 border-t border-gold/40 bg-gold/10 px-3 py-2 text-[0.88rem] font-semibold text-text" role="status">
             {toast}
             <button className="ml-auto p-0.5 hover:bg-black/10" aria-label="Dismiss" onClick={() => setToast('')}>
               <XIcon weight="bold" />

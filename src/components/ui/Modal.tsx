@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { XIcon } from '../art/icons'
 
-/** Pop-up window with a title bar, like an old-school site dialog. */
+// popup with a title bar
 export function Modal({ open, onClose, title, children, wide = false }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
   useEffect(() => {
     if (!open) return
@@ -26,9 +26,9 @@ export function Modal({ open, onClose, title, children, wide = false }: { open: 
             transition={{ duration: 0.12 }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="box-head gloss-blue">
+            <div className="box-head">
               <h2 className="flex-1">{title}</h2>
-              <button className="grid h-5 w-5 place-items-center rounded-[3px] border border-black/60 bg-[linear-gradient(#f08080,#c0141c)] text-white" onClick={onClose} aria-label="Close">
+              <button className="round-btn !h-8 !w-8 !text-[0.9rem]" onClick={onClose} aria-label="Close">
                 <XIcon weight="bold" size={11} />
               </button>
             </div>

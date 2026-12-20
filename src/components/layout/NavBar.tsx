@@ -1,123 +1,161 @@
-import { useState } from 'react'
-import { NavLink, Link, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom'
+import { AnimatePresence, motion } from 'motion/react'
 import { NAV } from './nav'
 import { SiteLogo } from './SiteLogo'
-import { Riff } from '../art/Riff'
+import { BigMenu } from './BigMenu'
+import { ListIcon, MagnifyingGlassIcon, XIcon } from '../art/icons'
 import { sfx } from '../../lib/sound'
 import { useProxy } from '../../store/proxy'
-import { useSettings } from '../../store/settings'
-import { useLibrary } from '../../store/library'
 
-function ProxyDot() {
+export function ProxyDot() {
   const status = useProxy((s) => s.status)
   if (status === 'disconnected') return null
-  const color = status === 'connected' ? '#3fdc5a' : status === 'checking' ? '#ffc21a' : '#ff3b3b'
-  return <span className="ml-0.5 inline-block h-2 w-2 rounded-full border border-black/60" style={{ background: color }} title={`Proxy: ${status}`} />
+  const color = status === 'connected' ? '#4fc59b' : status === 'checking' ? '#d8b36a' : '#e0534f'
+  return <span className="ml-1.5 inline-block h-2 w-2 -translate-y-1 rounded-full align-middle" style={{ background: color, boxShadow: `0 0 8px ${color}` }} title={`Proxy: ${status}`} />
 }
 
-const SEARCH_TARGETS = [
+const WHERE = [
   ['games', 'Games', (q: string) => `/games?q=${encodeURIComponent(q)}`],
   ['movies', 'Movies', (q: string) => `/movies?q=${encodeURIComponent(q)}`],
   ['youtube', 'Videos', (q: string) => `/youtube?q=${encodeURIComponent(q)}`],
-  ['web', 'The Web', (q: string) => `/browser?q=${encodeURIComponent(q)}`],
+  ['web', 'Web', (q: string) => `/browser?q=${encodeURIComponent(q)}`],
 ] as const
 
-function HeaderSearch() {
+function Search({ onDone }: { onDone?: () => void }) {
   const nav = useNavigate()
   const [q, setQ] = useState('')
-  const [where, setWhere] = useState<(typeof SEARCH_TARGETS)[number][0]>('games')
+  const [where, setWhere] = useState<(typeof WHERE)[number][0]>('games')
   return (
     <form
       role="search"
-      className="flex items-center gap-1"
+      className="flex w-full items-center gap-2"
       onSubmit={(e) => {
         e.preventDefault()
         if (!q.trim()) return
         sfx.click()
-        nav(SEARCH_TARGETS.find((t) => t[0] === where)![2](q.trim()))
+        nav(WHERE.find((t) => t[0] === where)![2](q.trim()))
+        setQ('')
+        onDone?.()
       }}
     >
       <label htmlFor="site-q" className="sr-only">
         Search
       </label>
-      <input id="site-q" className="field w-36 sm:w-48" placeholder="Search…" value={q} onChange={(e) => setQ(e.target.value)} />
-      <select className="field w-auto px-1" aria-label="Search in" value={where} onChange={(e) => setWhere(e.target.value as typeof where)}>
-        {SEARCH_TARGETS.map(([id, label]) => (
+      <input id="site-q" autoFocus className="field min-w-0 flex-1" placeholder="Search games, movies, videos, the web…" value={q} onChange={(e) => setQ(e.target.value)} />
+      <select className="field w-auto" aria-label="Search in" value={where} onChange={(e) => setWhere(e.target.value as typeof where)}>
+        {WHERE.map(([id, label]) => (
           <option key={id} value={id}>
             {label}
           </option>
         ))}
       </select>
-      <button type="submit" className="btn-arcade btn-gold btn-sm">
-        Search
+      <button type="submit" className="btn-arcade btn-gold">
+        Go
       </button>
     </form>
   )
 }
 
-export function SiteHeader() {
-  const name = useSettings((s) => s.displayName)
-  const favs = useLibrary((s) => s.favorites.length)
-  const today = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
-  return (
-    <header
-      className="relative flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2"
-      style={{
-        background:
-          'repeating-linear-gradient(115deg, rgba(0,0,0,.07) 0 2px, transparent 2px 9px), radial-gradient(ellipse 60% 120% at 15% 0%, rgba(255,255,255,.28), transparent 60%), linear-gradient(#e5262f, #a60e16)',
-        borderBottom: '1px solid #4a0409',
-      }}
-    >
-      <Link to="/" className="flex items-center gap-1.5" aria-label="REDLINE home" onClick={() => sfx.click()}>
-        <Riff pose="head" mood="grin" className="riff-opt -my-1 h-14 w-14 shrink-0 drop-shadow-[1px_2px_0_rgba(0,0,0,.4)]" />
-        <span className="block">
-          <SiteLogo className="block h-[46px] w-auto" />
-          <span className="-mt-0.5 block pl-2.5 text-[0.85rem] font-bold italic text-gold [text-shadow:1px_1px_0_#5a0408]">Run it. Play it. Enjoy it.</span>
-        </span>
-      </Link>
-      <div className="ml-auto flex flex-col items-end gap-1">
-        <HeaderSearch />
-        <p className="text-[0.78rem] text-white/90 [text-shadow:0_1px_0_rgba(0,0,0,.4)]">
-          <span className="hidden sm:inline">{today} · </span>Hi, <b>{name || 'Player 1'}</b>! ·{' '}
-          <Link to="/games#favorites" className="underline hover:text-gold">
-            My favorites ({favs})
-          </Link>{' '}
-          ·{' '}
-          <Link to="/settings" className="underline hover:text-gold">
-            Options
-          </Link>
-        </p>
-      </div>
-    </header>
+// full screen menu, same map + stacked links as the home page
+function MenuOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
+  useEffect(() => {
+    if (!open) return
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    addEventListener('keydown', k)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      removeEventListener('keydown', k)
+      document.body.style.overflow = ''
+    }
+  }, [open, onClose])
+
+  return createPortal(
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+          className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-[rgba(4,7,7,.93)] backdrop-blur-sm"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25 }}
+        >
+          <div className="wrap flex items-center justify-between py-4">
+            <Link to="/" onClick={onClose} aria-label="Redline home">
+              <SiteLogo className="h-14 w-auto" />
+            </Link>
+            <button className="round-btn" onClick={onClose} aria-label="Close menu">
+              <XIcon weight="bold" />
+            </button>
+          </div>
+          <div className="wrap max-w-2xl">
+            <Search onDone={onClose} />
+          </div>
+          <div className="grid flex-1 place-items-center py-6">
+            <BigMenu onPick={onClose} skipHome={false} />
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body,
   )
 }
 
-/** Tab bar. On small screens it scrolls sideways instead of collapsing into a menu. */
-export function NavBar() {
+export function TopBar() {
+  const loc = useLocation()
+  const home = loc.pathname === '/'
+  const [menu, setMenu] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => setMenu(false), [loc.pathname])
+  useEffect(() => {
+    const on = () => setScrolled(scrollY > 40)
+    on()
+    addEventListener('scroll', on, { passive: true })
+    return () => removeEventListener('scroll', on)
+  }, [])
+
+  // on home the hero has the big logo + menu, so the bar stays empty until you scroll past it
+  const bare = home && !scrolled
+
   return (
-    <nav className="gloss-navy sticky top-0 z-40 border-b border-black" aria-label="Main">
-      <ul className="scroll-x flex items-end gap-0.5 px-2 pt-1.5" style={{ scrollbarWidth: 'none' }}>
-        {NAV.map((item) => (
-          <li key={item.to} className="shrink-0">
-            <NavLink
-              to={item.to}
-              end={item.to === '/'}
-              onClick={() => sfx.tab()}
-              className={({ isActive }) =>
-                `flex items-center gap-1.5 rounded-t-[5px] border border-b-0 px-3 py-1 text-[0.92rem] font-bold ${
-                  isActive
-                    ? 'gloss-gold border-[#8a5a00] text-[#2b1d00] [text-shadow:0_1px_0_rgba(255,255,255,.5)]'
-                    : 'border-transparent text-white [text-shadow:0_1px_0_#000] hover:border-white/20 hover:bg-white/10'
-                }`
-              }
-            >
-              <item.icon weight="fill" size={15} />
-              {item.label}
-              {item.to === '/proxy' && <ProxyDot />}
-            </NavLink>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <header className={`sticky top-0 z-40 transition-[background,border-color] duration-300 ${bare ? 'border-b border-transparent' : 'border-b border-line bg-[rgba(5,8,8,.82)] backdrop-blur-md'}`}>
+      <div className="wrap flex h-16 items-center gap-5">
+        <Link to="/" aria-label="Redline home" onClick={() => sfx.click()} className={`shrink-0 transition-opacity duration-300 ${bare ? 'pointer-events-none opacity-0' : ''}`}>
+          <SiteLogo className="h-[54px] w-auto" />
+        </Link>
+        <nav aria-label="Main" className={`hidden flex-1 justify-center lg:flex ${bare ? 'invisible' : ''}`}>
+          <ul className="flex items-center gap-7">
+            {NAV.filter((n) => n.to !== '/').map((n) => (
+              <li key={n.to}>
+                <NavLink
+                  to={n.to}
+                  onClick={() => sfx.tab()}
+                  className={({ isActive }) =>
+                    `font-display text-[1.05rem] font-extrabold uppercase tracking-[0.08em] transition-colors ${isActive ? 'text-bone [text-shadow:0_0_14px_rgba(var(--glow),.9)]' : 'text-stone hover:text-bone'}`
+                  }
+                >
+                  {n.label}
+                  {n.to === '/proxy' && <ProxyDot />}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="ml-auto flex items-center gap-2.5">
+          <button className="round-btn !h-10 !w-10 !text-[1.05rem]" onClick={() => (sfx.click(), setMenu(true))} aria-label="Search">
+            <MagnifyingGlassIcon weight="bold" />
+          </button>
+          <button className="flex h-10 items-center gap-2 rounded-full border border-[var(--inset-line)] px-4 font-display text-[1rem] font-extrabold uppercase tracking-[0.12em] text-bone hover:border-stone" onClick={() => (sfx.click(), setMenu(true))} aria-expanded={menu}>
+            <ListIcon weight="bold" /> Menu
+          </button>
+        </div>
+      </div>
+      <MenuOverlay open={menu} onClose={() => setMenu(false)} />
+    </header>
   )
 }

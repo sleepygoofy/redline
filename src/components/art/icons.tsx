@@ -1,14 +1,9 @@
 import { memo, type ComponentType, type CSSProperties, type SVGProps } from 'react'
 import { ICON_DATA, type IconLayer } from './icons.gen'
 
-/**
- * REDLINE's own hand-inked icons (drawn in scripts/icons/build-icons.mjs). Same names and props as the
- * Phosphor icons they replaced, so pages just import from here. Each one has a white "sticker" edge so it
- * reads on the dark gloss title bars and on paper-white boxes alike.
- *
- * weight="fill" (the default) draws them colored; for the toggle icons (heart, star, bookmark) any other
- * weight draws the empty, outlined version.
- */
+// our own hand-drawn icons (shapes live in scripts/icons/build-icons.mjs).
+// same names + props as the phosphor ones they replaced so pages didnt have to change.
+// weight="fill" is the default; heart/star/bookmark draw empty for any other weight.
 export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'ref'> {
   weight?: 'thin' | 'light' | 'regular' | 'bold' | 'fill' | 'duotone'
   size?: number | string
@@ -19,11 +14,36 @@ export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'ref'> {
 }
 export type Icon = ComponentType<IconProps>
 
-const PAPER = '#fffaf0'
+const INK = '#1a1614'
+
+// the icons were drawn in colour for the old site. on the dark site they're drawn in one colour
+// (currentColor): ink lines stay solid, colour fills turn into a faint wash, the little white
+// shine marks get dropped. same hand-drawn wobble either way.
+function mono(l: IconLayer, hollow: boolean) {
+  const white = l.stroke === '#fff' || l.stroke === '#ffffff'
+  if (white && (l.w ?? 0) <= 1.8) return null
+  const p: Record<string, string | number | undefined> = { d: l.d, transform: l.tf }
+  if (l.fill) {
+    const solid = l.fill === INK
+    p.fill = hollow && l.main ? 'none' : 'currentColor'
+    p.fillOpacity = solid ? 1 : l.main ? 0.9 : 0.28
+  } else p.fill = 'none'
+  if (l.stroke) {
+    p.stroke = 'currentColor'
+    p.strokeWidth = l.w
+    if (l.stroke !== INK && !white) p.strokeOpacity = 0.35
+  }
+  // outline for filled shapes that had no stroke of their own
+  if (l.fill && !l.stroke && !(p.fillOpacity === 1)) {
+    p.stroke = 'currentColor'
+    p.strokeWidth = 2
+  }
+  return p
+}
 
 function make(name: string): Icon {
   const layers: IconLayer[] = ICON_DATA[name] ?? []
-  const C = memo(function HandIcon({ weight = 'fill', size = '1em', color: _color, mirrored, className, style, ...rest }: IconProps) {
+  const C = memo(function HandIcon({ weight = 'fill', size = '1em', color, mirrored, className, style, ...rest }: IconProps) {
     const hollow = weight !== 'fill' && layers.some((l) => l.main)
     const shown = hollow ? layers.filter((l) => !l.onlyFill) : layers
     return (
@@ -34,26 +54,14 @@ function make(name: string): Icon {
         aria-hidden={rest['aria-label'] ? undefined : true}
         focusable="false"
         className={`hand-icon shrink-0 ${className ?? ''}`}
-        style={{ verticalAlign: '-0.15em', overflow: 'visible', ...style }}
+        style={{ verticalAlign: '-0.15em', overflow: 'visible', color, ...style }}
         {...rest}
       >
         <g transform={mirrored ? 'translate(32 0) scale(-1 1)' : undefined} strokeLinecap="round" strokeLinejoin="round">
-          {/* sticker edge */}
-          <g stroke="#fff" fill="#fff">
-            {shown.map((l, i) => (
-              <path key={i} d={l.d} transform={l.tf} strokeWidth={(l.w ?? 0) + 3.6} fill={l.fill ? '#fff' : 'none'} />
-            ))}
-          </g>
-          {shown.map((l, i) => (
-            <path
-              key={i}
-              d={l.d}
-              transform={l.tf}
-              fill={l.fill ? (hollow && l.main ? PAPER : l.fill) : 'none'}
-              stroke={l.stroke}
-              strokeWidth={l.stroke ? l.w : undefined}
-            />
-          ))}
+          {shown.map((l, i) => {
+            const p = mono(l, hollow)
+            return p && <path key={i} {...p} />
+          })}
         </g>
       </svg>
     )
