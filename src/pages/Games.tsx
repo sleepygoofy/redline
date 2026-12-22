@@ -1,93 +1,59 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowDownIcon, ClockCounterClockwiseIcon, GlobeHemisphereWestIcon, HeartIcon, ListIcon, MagnifyingGlassIcon, ShuffleIcon, GameControllerIcon } from '../components/art/icons'
-import { GAMES, GAME_CATEGORIES, byNewest, byPopularity, resolveGame, searchGames, type EmbedGame, type GameCategory } from '../data/games'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { MagnifyingGlassIcon, ShuffleIcon } from '../components/art/icons'
+import { GAMES, GAME_CATEGORIES, WALL_EXTRA, byNewest, byPopularity, resolveGame, searchGames, type EmbedGame, type GameInfo } from '../data/games'
+import { SITES, siteById, type SiteTile } from '../data/sites'
 import { fetchCatalog } from '../lib/catalog'
 import { useLibrary } from '../store/library'
-import { GameGrid, GameRow } from '../components/ui/GameCard'
-import { Box, Columns, Crumbs } from '../components/ui/Box'
-import { CategoryIcon } from '../components/art/CategoryIcon'
-import { EmptyState, ErrorState } from '../components/ui/States'
+import { GameTile, SiteTileBtn } from '../components/games/GameWall'
+import { PlayOverlay, type Playing } from '../components/games/PlayOverlay'
+import { EmptyState } from '../components/ui/States'
 import { sfx } from '../lib/sound'
 
 type Sort = 'popular' | 'newest' | 'az'
+type Show = 'favorites' | 'recent' | 'sites' | null
 
-/* Live GameDistribution catalog, beyond the curated list */
-function LiveCatalog({ q, cat }: { q: string; cat: string }) {
+// endless tail of the wall: newest games from the live catalog, a page at a time as you scroll
+function useLiveTail(on: boolean) {
   const [games, setGames] = useState<EmbedGame[]>([])
-  const [page, setPage] = useState(1)
-  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading')
-  const [error, setError] = useState('')
-
-  const load = useCallback(async (p: number, signal?: AbortSignal) => {
+  const [state, setState] = useState<'idle' | 'loading' | 'error' | 'end'>('idle')
+  const page = useRef(0)
+  const busy = useRef(false)
+  const more = useCallback(async () => {
+    if (busy.current) return
+    busy.current = true
     setState('loading')
     try {
-      const next = await fetchCatalog(p, 48, signal)
+      const next = await fetchCatalog(page.current + 1, 60)
+      page.current++
       setGames((old) => {
         const seen = new Set(old.map((g) => g.id))
-        return p === 1 ? next : [...old, ...next.filter((g) => !seen.has(g.id))]
+        return [...old, ...next.filter((g) => !seen.has(g.id))]
       })
-      setState('ready')
-    } catch (e) {
-      if ((e as Error).name === 'AbortError') return
-      setError((e as Error).message)
+      setState(next.length ? 'idle' : 'end')
+    } catch {
       setState('error')
     }
+    busy.current = false
   }, [])
-
+  const sentinel = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const ctrl = new AbortController()
-    void load(1, ctrl.signal)
-    return () => ctrl.abort()
-  }, [load])
-
-  const shown = games.filter((g) => (cat === 'All' || g.category === cat) && (!q || g.title.toLowerCase().includes(q.toLowerCase())))
-
-  return (
-    <Box title="More Free Games" icon={<GlobeHemisphereWestIcon weight="fill" />} tone="blue" action={<span className="text-[0.78rem] font-normal">live from GameDistribution</span>}>
-      <p className="mb-2.5 text-[0.85rem] text-muted">Newest HTML5 games from the GameDistribution catalog, licensed by their publishers for sites like this one. Quality varies; the picks above are the best of the bunch.</p>
-      {state === 'error' && !games.length ? (
-        <ErrorState title="Couldn’t reach the game catalog" message={error} onRetry={() => void load(page)} />
-      ) : (
-        <>
-          {shown.length ? (
-            <GameGrid games={shown} size="sm" />
-          ) : state === 'ready' ? (
-            <EmptyState title="Nothing matches in what’s loaded so far." message="Load more of the catalog, or clear your filters." />
-          ) : null}
-          {state === 'loading' && (
-            <div className="mt-2.5 grid gap-2.5" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(112px, 1fr))' }} aria-hidden>
-              {Array.from({ length: 12 }).map((_, i) => (
-                <div key={i} className="skeleton aspect-[4/3.7]" />
-              ))}
-            </div>
-          )}
-          {state === 'error' && games.length > 0 && <p className="mt-2 text-center text-red">Couldn’t load more: {error}</p>}
-          {state !== 'loading' && (
-            <div className="mt-3 text-center">
-              <button
-                className="btn-arcade btn-blue"
-                onClick={() => {
-                  const p = page + 1
-                  setPage(p)
-                  void load(p)
-                }}
-              >
-                <ArrowDownIcon weight="bold" /> Load more games
-              </button>
-            </div>
-          )}
-        </>
-      )}
-    </Box>
-  )
+    const el = sentinel.current
+    if (!on || !el) return
+    const io = new IntersectionObserver((e) => e[0].isIntersecting && state === 'idle' && void more(), { rootMargin: '900px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [on, more, state])
+  return { games, state, more, sentinel }
 }
 
 export default function Games() {
   const [params, setParams] = useSearchParams()
   const nav = useNavigate()
+  const loc = useLocation()
   const q = params.get('q') ?? ''
-  const cat = params.get('cat') ?? 'All'
+  const cat = params.get('cat')
+  const show = (params.get('show') as Show) ?? null
   const sort = (params.get('sort') as Sort) ?? 'popular'
   const { favorites, recent, plays, external } = useLibrary()
 
@@ -97,117 +63,156 @@ export default function Games() {
     setParams(next, { replace: true })
   }
 
-  const results = useMemo(() => {
-    let list = searchGames(q)
-    if (cat !== 'All') list = list.filter((g) => g.category === cat)
-    if (sort === 'newest') return byNewest(list)
-    if (sort === 'az') return [...list].sort((a, b) => a.title.localeCompare(b.title))
-    return byPopularity(plays, list)
-  }, [q, cat, sort, plays])
+  // old links: /games#favorites and /games#recent
+  useEffect(() => {
+    const h = loc.hash.slice(1)
+    if (h === 'favorites' || h === 'recent') nav(`/games?show=${h}`, { replace: true })
+  }, [loc.hash, nav])
 
-  const favGames = favorites.map((id) => resolveGame(id, external)).filter((g) => g !== undefined)
-  const recentGames = recent.map((r) => resolveGame(r.id, external)).filter((g) => g !== undefined).slice(0, 6)
-  const newest = new Set(byNewest(GAMES.filter((g) => g.kind === 'embed')).slice(0, 4).map((g) => g.id))
-  const title = q ? `Search results for “${q}”` : cat === 'All' ? 'All Games' : `${cat} Games`
+  // ---- what's on the wall
+  const live = useLiveTail(!show && !q)
+  const pool = useMemo(() => {
+    const seen = new Set<string>()
+    const all: GameInfo[] = []
+    for (const g of [...GAMES, ...WALL_EXTRA, ...live.games]) if (!seen.has(g.id)) (seen.add(g.id), all.push(g))
+    return all
+  }, [live.games])
+
+  const games = useMemo(() => {
+    let list: GameInfo[]
+    if (show === 'favorites') list = favorites.map((id) => resolveGame(id, external)).filter((g) => g !== undefined)
+    else if (show === 'recent') list = recent.map((r) => resolveGame(r.id, external)).filter((g) => g !== undefined)
+    else if (show === 'sites') list = []
+    else {
+      list = pool
+      if (cat) list = list.filter((g) => g.category === cat)
+      if (q) list = searchGames(q, list)
+      // curated + checked games sort; the live tail stays at the end in catalog order
+      const fixed = new Set(pool.slice(0, GAMES.length + WALL_EXTRA.length))
+      const head = list.filter((g) => fixed.has(g))
+      const tail = list.filter((g) => !fixed.has(g))
+      const sorted = sort === 'newest' ? byNewest(head) : sort === 'az' ? [...head].sort((a, b) => a.title.localeCompare(b.title)) : byPopularity(plays, head)
+      list = [...sorted, ...tail]
+    }
+    return list
+  }, [show, favorites, recent, external, pool, cat, q, sort, plays])
+
+  const sites = show === 'sites' || (!show && !cat) ? SITES.filter((s) => !q || s.name.toLowerCase().includes(q.toLowerCase())) : []
+
+  // ---- the pop-up player. ?play=<game id> or ?play=site:<id>, so back closes it
+  const playId = params.get('play')
+  const playing: Playing | null = useMemo(() => {
+    if (!playId) return null
+    if (playId.startsWith('site:')) {
+      const site = siteById(playId.slice(5))
+      return site ? { kind: 'site', site } : null
+    }
+    const game = resolveGame(playId, external) ?? pool.find((g) => g.id === playId)
+    return game ? { kind: 'game', game } : null
+  }, [playId, external, pool])
+
+  const pushed = useRef(false)
+  const open = useCallback(
+    (id: string) => {
+      sfx.click()
+      const next = new URLSearchParams(params)
+      next.set('play', id)
+      pushed.current = true
+      setParams(next)
+    },
+    [params, setParams],
+  )
+  const onPlay = useCallback((g: GameInfo) => open(g.id), [open])
+  const onSite = useCallback((s: SiteTile) => open(`site:${s.id}`), [open])
+  const close = useCallback(() => {
+    if (pushed.current) {
+      pushed.current = false
+      nav(-1)
+    } else update({ play: null })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nav, params])
+
+  const filters: Array<[string, Record<string, string | null>, boolean]> = [
+    ['All', { cat: null, show: null }, !cat && !show],
+    [`Favorites${favorites.length ? ` ${favorites.length}` : ''}`, { cat: null, show: 'favorites' }, show === 'favorites'],
+    ['Recent', { cat: null, show: 'recent' }, show === 'recent'],
+    ['Sites', { cat: null, show: 'sites' }, show === 'sites'],
+    ...GAME_CATEGORIES.map((c) => [c, { cat: c, show: null }, cat === c && !show] as [string, Record<string, string | null>, boolean]),
+  ]
 
   return (
-    <>
-      <Crumbs trail={[['Home', '/'], ['Games', cat !== 'All' || q ? '/games' : undefined], ...(cat !== 'All' ? [[cat] as [string]] : []), ...(q ? [[`“${q}”`] as [string]] : [])]} />
-      <Columns
-        left={
-          <>
-            <Box title="Categories" icon={<ListIcon weight="bold" />} tone="navy" bodyClass="">
-              <ul className="rows">
-                {(['All', ...GAME_CATEGORIES] as Array<'All' | GameCategory>).map((c) => (
-                  <li key={c}>
-                    <button
-                      className={`flex w-full items-center gap-2 px-2 py-1 text-left text-[0.92rem] hover:bg-gold/30 ${cat === c ? 'bg-gold/50 font-bold' : ''}`}
-                      aria-pressed={cat === c}
-                      onClick={() => (sfx.click(), update({ cat: c === 'All' ? null : c }))}
-                    >
-                      {c === 'All' ? <GameControllerIcon weight="fill" className="h-5 w-5 shrink-0 text-red" /> : <CategoryIcon category={c} className="h-5 w-5 shrink-0" />}
-                      <span className="link flex-1">{c === 'All' ? 'All Games' : c}</span>
-                      <span className="text-[0.78rem] text-muted">({c === 'All' ? GAMES.length : GAMES.filter((g) => g.category === c).length})</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </Box>
-            <Box id="favorites" title="My Favorites" icon={<HeartIcon weight="fill" />} tone="red" bodyClass="p-1">
-              {favGames.length ? (
-                <ul className="rows">
-                  {favGames.map((g) => (
-                    <GameRow key={g.id} game={g} />
-                  ))}
-                </ul>
-              ) : (
-                <p className="p-1.5 text-[0.85rem] text-muted">No favorites yet. Click a game’s ♥ to save it here.</p>
-              )}
-            </Box>
-            <Box id="recent" title="Recently Played" icon={<ClockCounterClockwiseIcon weight="bold" />} tone="blue" bodyClass="p-1">
-              {recentGames.length ? (
-                <ul className="rows">
-                  {recentGames.map((g) => (
-                    <GameRow key={g.id} game={g} />
-                  ))}
-                </ul>
-              ) : (
-                <p className="p-1.5 text-[0.85rem] text-muted">Nothing yet. Games you play land here.</p>
-              )}
-            </Box>
-          </>
-        }
-      >
-        <Box title={title} icon={<GameControllerIcon weight="fill" />} tone="red" action={<span className="text-[0.78rem] font-normal">{results.length} game{results.length === 1 ? '' : 's'}</span>}>
-          {/* toolbar */}
-          <div className="mb-3 flex flex-wrap items-center gap-2 border-b border-dotted border-line pb-2.5" role="search">
-            <div className="relative min-w-[180px] flex-1">
-              <MagnifyingGlassIcon className="absolute left-1.5 top-1/2 -translate-y-1/2 text-muted" />
-              <input className="field pl-6" placeholder="Search games…" aria-label="Search games" value={q} onChange={(e) => update({ q: e.target.value || null })} />
-            </div>
-            <label className="flex items-center gap-1 text-[0.85rem]">
-              Sort by:
-              <select className="field w-auto" value={sort} onChange={(e) => update({ sort: e.target.value === 'popular' ? null : e.target.value })}>
-                <option value="popular">Most popular</option>
-                <option value="newest">Newest</option>
-                <option value="az">A–Z</option>
-              </select>
-            </label>
-            {(q || cat !== 'All') && (
-              <button className="btn-arcade btn-cream btn-sm" onClick={() => update({ q: null, cat: null })}>
-                Clear
-              </button>
-            )}
-            <button
-              className="btn-arcade btn-gold btn-sm"
-              onClick={() => {
-                sfx.boing()
-                const pool = results.length ? results : GAMES
-                nav(`/games/${pool[Math.floor(Math.random() * pool.length)].id}`)
-              }}
-            >
-              <ShuffleIcon weight="bold" /> Random
-            </button>
+    <div className="pb-6">
+      <div className="mb-3 flex flex-wrap items-end gap-3">
+        <h1 className="font-display text-[2.4rem] font-extrabold uppercase leading-none tracking-wide">Games</h1>
+        <span className="mb-1 text-[0.85rem] text-muted">{pool.length} games{live.state === 'idle' && !q ? ', more as you scroll' : ''}</span>
+        <div className="ml-auto flex flex-wrap items-center gap-2" role="search">
+          <div className="relative w-[min(260px,70vw)]">
+            <MagnifyingGlassIcon className="absolute left-2 top-1/2 -translate-y-1/2 text-muted" />
+            <input className="field pl-7" placeholder="Search games" aria-label="Search games" value={q} onChange={(e) => update({ q: e.target.value || null })} />
           </div>
-          {results.length ? (
-            <GameGrid games={results} badge={(g) => (newest.has(g.id) ? 'New' : undefined)} />
-          ) : (
-            <EmptyState
-              title="No games match that."
-              message="Try another word or category, or look through More Free Games below."
-              action={
-                <button className="btn-arcade btn-gold btn-sm" onClick={() => update({ q: null, cat: null })}>
-                  Show all games
-                </button>
-              }
-            />
+          <select className="field w-auto" aria-label="Sort" value={sort} onChange={(e) => update({ sort: e.target.value === 'popular' ? null : e.target.value })}>
+            <option value="popular">Most popular</option>
+            <option value="newest">Newest</option>
+            <option value="az">A to Z</option>
+          </select>
+          <button
+            className="btn-arcade btn-gold btn-sm"
+            onClick={() => {
+              const from = games.length ? games : pool
+              sfx.boing()
+              open(from[Math.floor(Math.random() * from.length)].id)
+            }}
+          >
+            <ShuffleIcon weight="bold" /> Random
+          </button>
+        </div>
+      </div>
+
+      <div className="scroll-x mb-4 flex gap-2 pb-1" style={{ scrollbarWidth: 'none' }}>
+        {filters.map(([label, patch, on]) => (
+          <button key={label} className="chip shrink-0" aria-pressed={on} onClick={() => (sfx.click(), update(patch))}>
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {games.length || sites.length ? (
+        <div className="wall">
+          {sites.map((s) => (
+            <SiteTileBtn key={s.id} site={s} onOpen={onSite} />
+          ))}
+          {games.map((g) => (
+            <GameTile key={g.id} game={g} onPlay={onPlay} />
+          ))}
+        </div>
+      ) : (
+        <EmptyState
+          title={show === 'favorites' ? 'No favorites yet.' : show === 'recent' ? 'Nothing played yet.' : 'No games match that.'}
+          message={show === 'favorites' ? 'Open a game and hit the heart to keep it here.' : show === 'recent' ? 'Games you play show up here.' : 'Try another word, or clear the filters.'}
+          action={
+            <button className="btn-arcade btn-gold btn-sm" onClick={() => update({ q: null, cat: null, show: null })}>
+              Show everything
+            </button>
+          }
+        />
+      )}
+
+      {!show && !q && (
+        <div ref={live.sentinel} className="mt-6 text-center text-[0.85rem] text-muted">
+          {live.state === 'loading' && <span className="loadbar mx-auto block w-40" aria-label="Loading more games" />}
+          {live.state === 'error' && (
+            <>
+              Couldn’t load more from the game catalog.{' '}
+              <button className="link underline" onClick={() => void live.more()}>
+                Try again
+              </button>
+            </>
           )}
-          <p className="mt-3 text-[0.78rem] text-muted">
-            Tip: REDLINE Originals (marked <span className="badge bg-gold text-[#2b1d00]">Original</span>) save your high scores. <Link to="/settings" className="link">Manage saved games</Link>
-          </p>
-        </Box>
-        <LiveCatalog q={q} cat={cat} />
-      </Columns>
-    </>
+          {live.state === 'end' && 'That’s every game.'}
+        </div>
+      )}
+
+      {playing && <PlayOverlay playing={playing} onClose={close} />}
+    </div>
   )
 }

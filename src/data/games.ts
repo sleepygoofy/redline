@@ -1,4 +1,5 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
+import WALL_RAW from './wall.gen.json'
 
 export type GameCategory = 'Racing' | 'Sports' | 'Action' | 'Skill' | 'Adventure' | 'Puzzle' | 'Arcade' | 'Brain' | 'Classic'
 export const GAME_CATEGORIES: GameCategory[] = ['Racing', 'Sports', 'Action', 'Skill', 'Adventure', 'Puzzle', 'Arcade', 'Brain', 'Classic']
@@ -458,5 +459,35 @@ export function searchGames(q: string, list: GameInfo[] = GAMES): GameInfo[] {
 
 /** Looks up a curated game, or one remembered from the live catalog. */
 export function resolveGame(id: string, external: Record<string, EmbedGame>): GameInfo | undefined {
-  return gameById(id) ?? external[id]
+  return gameById(id) ?? external[id] ?? WALL_EXTRA.find((g) => g.id === id)
+}
+
+// --- the big wall ---
+// wall.gen.json is made by scripts/wall/build-wall.mjs: GameDistribution games from studios we checked
+// by hand (knockoffs using other people's game names are left out). rows are [md5, title, category, ratio]
+
+const known = new Set(GAMES.map((g) => (g.kind === 'embed' ? g.embed : g.id)))
+export const WALL_EXTRA: EmbedGame[] = (WALL_RAW as Array<[string, string, GameCategory, number]>)
+  .filter(([m]) => !known.has(`https://html5.gamedistribution.com/${m}/`))
+  .map(([m, title, category, ratio]) => ({
+    kind: 'embed',
+    provider: 'GameDistribution',
+    id: `gd-${m}`,
+    title,
+    category,
+    ratio,
+    hype: 40,
+    added: '2026-12-21',
+    tagline: '',
+    description: `${title}, from the GameDistribution catalog.`,
+    controls: ['See the in-game instructions'],
+    embed: `https://html5.gamedistribution.com/${m}/`,
+    thumb: `https://img.gamedistribution.com/${m}-512x384.jpg`,
+  }))
+
+/** square art for wall tiles. gamedistribution makes a 512x512 of every game */
+export function squareThumb(g: GameInfo): string | null {
+  if (g.kind !== 'embed' || g.provider !== 'GameDistribution') return null
+  const m = g.embed.match(/gamedistribution\.com\/([0-9a-f]{32})/)
+  return m ? `https://img.gamedistribution.com/${m[1]}-512x512.jpg` : null
 }
