@@ -64,7 +64,8 @@ export function OriginalStage({ game, runKey }: { game: OriginalGame; runKey: nu
 const saveKey = (id: string) => `redline.save.${id}`
 const MAX_SAVE = 4_000_000
 
-export function EmbedStage({ game, runKey }: { game: EmbedGame; runKey: number }) {
+/** src: set it to load the game from somewhere else (the proxy). onProxy: offer that when it's slow */
+export function EmbedStage({ game, runKey, src, onProxy }: { game: EmbedGame; runKey: number; src?: string; onProxy?: () => void }) {
   const [state, setState] = useState<'loading' | 'slow' | 'ready'>('loading')
   const frameRef = useRef<HTMLIFrameElement>(null)
   const hosted = game.provider === 'Self-hosted'
@@ -72,7 +73,7 @@ export function EmbedStage({ game, runKey }: { game: EmbedGame; runKey: number }
     setState('loading')
     const t = setTimeout(() => setState((s) => (s === 'loading' ? 'slow' : s)), 15000)
     return () => clearTimeout(t)
-  }, [game.id, runKey])
+  }, [game.id, runKey, src])
 
   // Self-hosted games can't touch REDLINE's storage. Their save bridge receives the saved data through
   // the frame's name and posts changes back here; only messages from this exact frame are accepted.
@@ -101,10 +102,10 @@ export function EmbedStage({ game, runKey }: { game: EmbedGame; runKey: number }
   return (
     <div className="relative mx-auto w-full bg-black" style={{ aspectRatio: portrait ? '16 / 10' : String(ratio) }}>
       <iframe
-        key={runKey}
+        key={`${runKey}-${src ?? ''}`}
         ref={frameRef}
         name={frameName}
-        src={game.embed}
+        src={src ?? game.embed}
         title={game.title}
         className={`absolute inset-0 h-full border-0 ${portrait ? 'left-1/2 -translate-x-1/2' : 'w-full'}`}
         style={portrait ? { aspectRatio: String(ratio), width: 'auto' } : undefined}
@@ -124,7 +125,12 @@ export function EmbedStage({ game, runKey }: { game: EmbedGame; runKey: number }
               <Spin pose="head" mood="sad" className="riff-opt mx-auto h-16 w-16" />
               <p className="mt-1 font-bold">This game is taking a while to load…</p>
               <p className="mt-1 text-[0.88rem] text-[#555]">The game server may be slow, or your network may block it. Keep waiting, or open it directly.</p>
-              <a className="btn-arcade btn-gold btn-sm mt-2" href={game.embed} target="_blank" rel="noreferrer">
+              {onProxy && !src && (
+                <button className="btn-arcade btn-gold btn-sm mr-2 mt-2" onClick={onProxy}>
+                  Load it through the proxy
+                </button>
+              )}
+              <a className="btn-arcade btn-cream btn-sm mt-2" href={game.embed} target="_blank" rel="noreferrer">
                 <ArrowSquareOutIcon weight="bold" /> Open in a new tab
               </a>
             </div>

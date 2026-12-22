@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
-import { ArrowsOutIcon, ArrowClockwiseIcon, ArrowSquareOutIcon, HeartIcon, XIcon } from '../art/icons'
+import { ArrowsOutIcon, ArrowClockwiseIcon, ArrowSquareOutIcon, HeartIcon, ShieldCheckIcon, XIcon } from '../art/icons'
 import type { GameInfo } from '../../data/games'
 import type { SiteTile } from '../../data/sites'
 import { useLibrary } from '../../store/library'
@@ -10,6 +10,7 @@ import { buildProxiedUrl } from '../../lib/proxy'
 import { EmbedStage, OriginalStage } from './Stages'
 import { Loader } from '../ui/Loader'
 import { Spin } from '../art/Spin'
+import { ReconnectButton } from '../ui/Reconnect'
 import { sfx } from '../../lib/sound'
 
 export type Playing = { kind: 'game'; game: GameInfo } | { kind: 'site'; site: SiteTile }
@@ -25,15 +26,13 @@ function SiteStage({ site, runKey }: { site: SiteTile; runKey: number }) {
     return (
       <div className="grid h-[60svh] place-items-center p-6 text-center">
         {status === 'checking' ? (
-          <Loader label="Checking the proxy" />
+          <Loader label="Connecting" />
         ) : (
           <div className="max-w-sm">
             <Spin pose="head" mood="sad" className="riff-opt mx-auto h-16 w-16" />
-            <p className="mt-2 font-bold">{site.name} needs the proxy, and it isn’t connected.</p>
-            <p className="mt-1 text-[0.88rem] text-muted">Turn it on from the Proxy page, then click the tile again.</p>
-            <Link to="/proxy" className="btn-arcade btn-gold btn-sm mt-3">
-              Go to Proxy
-            </Link>
+            <p className="mt-2 font-bold">Couldn’t connect to load {site.name}.</p>
+            <p className="mt-1 text-[0.88rem] text-muted">The connection server may be waking up. Give it a few seconds.</p>
+            <ReconnectButton className="btn-arcade btn-gold btn-sm mt-3" />
           </div>
         )}
       </div>
@@ -59,8 +58,24 @@ function SiteStage({ site, runKey }: { site: SiteTile; runKey: number }) {
   )
 }
 
+// can this computer reach the game's own server? a network that blocks it makes the fetch fail
+async function reachable(url: string) {
+  const ctrl = new AbortController()
+  const t = setTimeout(() => ctrl.abort(), 6000)
+  try {
+    await fetch(url, { mode: 'no-cors', cache: 'no-store', signal: ctrl.signal })
+    return true
+  } catch {
+    return false
+  } finally {
+    clearTimeout(t)
+  }
+}
+
 export function PlayOverlay({ playing, onClose }: { playing: Playing; onClose: () => void }) {
   const [runKey, setRunKey] = useState(0)
+  const proxy = useVerifiedProxy()
+  const [viaProxy, setViaProxy] = useState(false)
   const stage = useRef<HTMLDivElement>(null)
   const recordPlay = useLibrary((s) => s.recordPlay)
   const remember = useLibrary((s) => s.rememberExternal)
@@ -68,6 +83,18 @@ export function PlayOverlay({ playing, onClose }: { playing: Playing; onClose: (
   const game = playing.kind === 'game' ? playing.game : null
   const fav = useLibrary((s) => (game ? s.favorites.includes(game.id) : false))
   const title = game ? game.title : playing.kind === 'site' ? playing.site.name : ''
+
+  // network games: if their server can't be reached, go through the proxy instead
+  const net = game?.kind === 'embed' && game.provider !== 'Self-hosted' ? game : null
+  useEffect(() => {
+    setViaProxy(false)
+    if (!net) return
+    let live = true
+    void reachable(net.embed).then((ok) => live && !ok && setViaProxy(true))
+    return () => {
+      live = false
+    }
+  }, [net])
 
   useEffect(() => {
     if (!game) return
@@ -105,6 +132,11 @@ export function PlayOverlay({ playing, onClose }: { playing: Playing; onClose: (
               <HeartIcon weight={fav ? 'fill' : 'regular'} className={fav ? 'text-red' : ''} />
             </button>
           )}
+          {net && proxy && (
+            <button className={`${tool} ${viaProxy ? '!bg-teal !text-ink' : ''}`} aria-pressed={viaProxy} aria-label="Load through the proxy" title={viaProxy ? 'Loading through the proxy (click to load directly)' : 'Not loading? Load it through the proxy'} onClick={() => (setViaProxy((v) => !v), sfx.click())}>
+              <ShieldCheckIcon weight="bold" />
+            </button>
+          )}
           <button className={tool} aria-label="Restart" title="Restart" onClick={() => (setRunKey((k) => k + 1), sfx.click())}>
             <ArrowClockwiseIcon weight="bold" />
           </button>
@@ -128,7 +160,7 @@ export function PlayOverlay({ playing, onClose }: { playing: Playing; onClose: (
         </div>
         <div ref={stage} className="player-pop__stage">
           {game?.kind === 'original' && <OriginalStage game={game} runKey={runKey} />}
-          {game?.kind === 'embed' && <EmbedStage game={game} runKey={runKey} />}
+          {game?.kind === 'embed' && <EmbedStage game={game} runKey={runKey} src={net && viaProxy && proxy ? buildProxiedUrl(proxy, net.embed) : undefined} onProxy={net && proxy ? () => setViaProxy(true) : undefined} />}
           {playing.kind === 'site' && <SiteStage site={playing.site} runKey={runKey} />}
         </div>
         {playing.kind === 'site' && playing.site.note && <p className="px-3 py-1.5 text-[0.8rem] text-muted">{playing.site.note}</p>}

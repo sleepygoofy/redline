@@ -3,7 +3,6 @@ import { NavLink } from 'react-router-dom'
 import { gsap } from 'gsap'
 import { NAV } from './nav'
 import { WorldMap } from './WorldMap'
-import { ProxyDot } from './NavBar'
 import { sfx } from '../../lib/sound'
 import { useSettings, motionReduced } from '../../store/settings'
 
@@ -40,7 +39,6 @@ export function BigMenu({ onPick, skipHome = true }: { onPick?: () => void; skip
                 onClick={() => (sfx.tab(), onPick?.())}
               >
                 {n.label}
-                {n.to === '/proxy' && <ProxyDot />}
               </NavLink>
             </li>
           ))}

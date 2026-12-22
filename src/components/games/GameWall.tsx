@@ -18,9 +18,9 @@ export const GameTile = memo(function GameTile({ game, onPlay }: { game: GameInf
 // site tiles are lettering, not logos
 export function SiteTileBtn({ site, onOpen }: { site: SiteTile; onOpen: (s: SiteTile) => void }) {
   return (
-    <button className="wall-tile wall-tile--site" style={{ background: site.bg, color: site.fg }} title={`${site.name} (through the proxy)`} onClick={() => onOpen(site)}>
+    <button className="wall-tile wall-tile--site" style={{ background: site.bg, color: site.fg }} title={site.name} onClick={() => onOpen(site)}>
       <span className="wall-site-word">{site.name}</span>
-      <span className="wall-tile__name">{site.name} · proxy</span>
+      <span className="wall-tile__name">{site.name}</span>
     </button>
   )
 }

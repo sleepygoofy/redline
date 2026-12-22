@@ -7,15 +7,6 @@ import { SiteLogo } from './SiteLogo'
 import { BigMenu } from './BigMenu'
 import { ListIcon, MagnifyingGlassIcon, XIcon } from '../art/icons'
 import { sfx } from '../../lib/sound'
-import { useProxy } from '../../store/proxy'
-
-export function ProxyDot() {
-  const status = useProxy((s) => s.status)
-  if (status === 'disconnected') return null
-  const color = status === 'connected' ? '#4fc59b' : status === 'checking' ? '#d8b36a' : '#e0534f'
-  return <span className="ml-1.5 inline-block h-2 w-2 -translate-y-1 rounded-full align-middle" style={{ background: color, boxShadow: `0 0 8px ${color}` }} title={`Proxy: ${status}`} />
-}
-
 const WHERE = [
   ['games', 'Games', (q: string) => `/games?q=${encodeURIComponent(q)}`],
   ['movies', 'Movies', (q: string) => `/movies?q=${encodeURIComponent(q)}`],
@@ -140,7 +131,6 @@ export function TopBar() {
                   }
                 >
                   {n.label}
-                  {n.to === '/proxy' && <ProxyDot />}
                 </NavLink>
               </li>
             ))}

@@ -260,7 +260,7 @@ export default function Settings() {
         </Card>
 
         <Card title="Back up your stuff" icon={<FloppyDiskIcon weight="fill" />} tone="blue">
-          <p>Favorites, scores, bookmarks, proxy settings and options live in this browser. Save a backup file or move them to another computer.</p>
+          <p>Favorites, scores, bookmarks and options live in this browser. Save a backup file or move them to another computer.</p>
           <div className="mt-2 flex flex-wrap gap-1">
             <button className="btn-arcade btn-blue btn-sm" onClick={exportData}>
               <DownloadSimpleIcon weight="bold" /> Export

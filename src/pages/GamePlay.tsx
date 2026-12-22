@@ -10,12 +10,16 @@ import { sfx } from '../lib/sound'
 import NotFound from './NotFound'
 
 import { EmbedStage, OriginalStage } from '../components/games/Stages'
+import { useVerifiedProxy } from '../store/proxy'
+import { buildProxiedUrl } from '../lib/proxy'
 
 export default function GamePlay() {
   const { id = '' } = useParams()
   const external = useLibrary((s) => s.external)
   const game = resolveGame(id, external) ?? (id.startsWith('gd-') && /^gd-[0-9a-f]{32}$/.test(id) ? externalFromMd5(id.slice(3)) : undefined)
   const [runKey, setRunKey] = useState(0)
+  const proxy = useVerifiedProxy()
+  const [viaProxy, setViaProxy] = useState(false)
   const stageRef = useRef<HTMLDivElement>(null)
   const recordPlay = useLibrary((s) => s.recordPlay)
   const plays = useLibrary((s) => s.plays)
@@ -84,7 +88,7 @@ export default function GamePlay() {
           bodyClass="p-2"
         >
           <div ref={stageRef} className="relative overflow-hidden border-2 border-[#333] bg-black fullscreen:grid fullscreen:place-items-center fullscreen:border-0">
-            <div className="w-full fullscreen:max-w-[min(100vw,160vh)]">{game.kind === 'original' ? <OriginalStage game={game} runKey={runKey} /> : <EmbedStage game={game} runKey={runKey} />}</div>
+            <div className="w-full fullscreen:max-w-[min(100vw,160vh)]">{game.kind === 'original' ? <OriginalStage game={game} runKey={runKey} /> : <EmbedStage game={game} runKey={runKey} src={viaProxy && proxy && game.provider !== 'Self-hosted' ? buildProxiedUrl(proxy, game.embed) : undefined} onProxy={proxy && game.provider !== 'Self-hosted' ? () => setViaProxy(true) : undefined} />}</div>
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-1.5 border border-line bg-alt p-1.5">
             <button className="btn-arcade btn-sm" onClick={() => (sfx.click(), setRunKey((k) => k + 1))}>

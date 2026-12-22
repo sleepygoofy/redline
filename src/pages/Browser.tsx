@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -23,6 +23,7 @@ import { useBrowser, type Bookmark } from '../store/browser'
 import { useProxy, useVerifiedProxy } from '../store/proxy'
 import { engineById, ENGINES, resolveInput } from '../lib/search'
 import { buildProxiedUrl } from '../lib/proxy'
+import { ReconnectButton } from '../components/ui/Reconnect'
 import { blocksFraming, ddgTopicQuery, instantAnswer, wikiArticle, wikiSearch, wikiTitleOf, type InstantAnswer, type WebResult, type WikiArticle } from '../lib/websearch'
 import { hostOf, timeAgo } from '../lib/util'
 import { Modal } from '../components/ui/Modal'
@@ -162,11 +163,7 @@ function SearchResults({ q, engine, onOpen, onNewTab }: { q: string; engine: str
             <ArrowSquareOutIcon weight="bold" /> Full {eng.name} results (new tab)
           </button>
           <span className="text-muted">
-            or{' '}
-            <Link to="/proxy" className="link">
-              connect a proxy
-            </Link>{' '}
-            to load them inside REDLINE.
+            or <ReconnectButton className="link" /> to load them inside REDLINE.
           </span>
         </div>
       </div>
@@ -263,11 +260,7 @@ function SiteFrame({ url, proxied, reloadKey, onNewTab }: { url: string; proxied
               <ArrowSquareOutIcon weight="bold" /> Open {hostOf(url)} in a new tab
             </button>
             <span className="text-[0.82rem] text-muted">
-              Or{' '}
-              <Link to="/proxy" className="link">
-                connect a proxy
-              </Link>{' '}
-              you’re allowed to use and REDLINE will try loading it through that.
+              Or <ReconnectButton className="link" /> and REDLINE will try loading it through the proxy.
             </span>
           </div>
         </div>
@@ -451,10 +444,7 @@ export default function Browser() {
           ) : (
             <span className="flex items-center gap-1 text-muted">
               <ShieldCheckIcon weight="bold" />
-              {proxyStatus === 'checking' ? 'Checking your proxy…' : 'Direct connection (no proxy).'}{' '}
-              <Link to="/proxy" className="link font-bold">
-                Set up a proxy
-              </Link>
+              {proxyStatus === 'checking' ? 'Checking your proxy…' : 'Direct connection (the proxy didn’t answer).'} <ReconnectButton />
             </span>
           )}
           <span className="flex items-center gap-1 text-muted sm:ml-auto">
