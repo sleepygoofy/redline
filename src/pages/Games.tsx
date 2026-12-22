@@ -111,26 +111,20 @@ export default function Games() {
     return game ? { kind: 'game', game } : null
   }, [playId, external, pool])
 
-  const pushed = useRef(false)
   const open = useCallback(
     (id: string) => {
       sfx.click()
       const next = new URLSearchParams(params)
       next.set('play', id)
-      pushed.current = true
       setParams(next)
     },
     [params, setParams],
   )
   const onPlay = useCallback((g: GameInfo) => open(g.id), [open])
   const onSite = useCallback((s: SiteTile) => open(`site:${s.id}`), [open])
-  const close = useCallback(() => {
-    if (pushed.current) {
-      pushed.current = false
-      nav(-1)
-    } else update({ play: null })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nav, params])
+  // not history.back(): game frames add their own history entries, so back could land inside the game
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const close = useCallback(() => update({ play: null }), [params])
 
   const filters: Array<[string, Record<string, string | null>, boolean]> = [
     ['All', { cat: null, show: null }, !cat && !show],
